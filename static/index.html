@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>金融素养与财务幸福感问卷 · Financial Literacy &amp; Well-Being Survey</title>
+<style>
+  :root{
+    --cream:#FBF7EF;      /* 奶油白 */
+    --card:#FFFFFF;
+    --mint:#A8D8B9;       /* 薄荷绿 */
+    --mint-deep:#7FC79A;
+    --ink:#1F3D2B;        /* 深墨绿 */
+    --ink-soft:#2F4A3C;
+    --text:#24372B;
+    --muted:#6B7F72;
+    --line:#E4E9E0;
+    --warn:#C0392B;
+    --accent:#3E8E5A;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--cream);
+    color:var(--text);
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:24px 16px 60px;}
+
+  /* header */
+  header.banner{
+    background:linear-gradient(135deg,var(--ink) 0%,var(--ink-soft) 100%);
+    color:#F6F3EA;
+    border-radius:16px;
+    padding:28px 26px;
+    margin-bottom:22px;
+  }
+  header.banner h1{font-size:1.5rem;margin:0 0 8px;line-height:1.3;}
+  header.banner .sub{font-size:.92rem;opacity:.9;}
+  header.banner .en{font-weight:300;opacity:.85;}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:22px 22px 26px;
+    margin-bottom:20px;
+    box-shadow:0 1px 3px rgba(31,61,43,.06);
+  }
+  .card h2{
+    font-size:1.12rem;margin:0 0 6px;color:var(--ink);
+    display:flex;align-items:center;gap:8px;
+  }
+  .card h2 .tag{
+    background:var(--mint);color:var(--ink);
+    font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:999px;
+    letter-spacing:.5px;
+  }
+  .card .lead{font-size:.9rem;color:var(--muted);margin:0 0 14px;}
+
+  /* progress */
+  .progress{height:8px;background:#E4E9E0;border-radius:999px;overflow:hidden;margin-bottom:20px;}
+  .progress-fill{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .25s ease;}
+
+  /* questions */
+  .q{border-top:1px dashed var(--line);padding:16px 0 6px;}
+  .q:first-child{border-top:none;}
+  .q-text{font-size:.95rem;margin-bottom:10px;}
+  .q-text .en{color:var(--ink);font-weight:600;display:block;}
+  .q-text .zh{color:var(--muted);display:block;font-size:.9rem;}
+  .q-text .lead-lbl{font-weight:700;color:var(--ink);}
+  .q.invalid .q-text .en{color:var(--warn);}
+  .q .missing-hint{display:none;color:var(--warn);font-size:.8rem;margin-top:6px;}
+  .q.invalid .missing-hint{display:block;}
+
+  .group-title{
+    margin:26px 0 4px;padding:10px 14px;border-radius:10px;
+    background:#F1F6F0;color:var(--ink);font-weight:700;font-size:.98rem;
+    border-left:4px solid var(--mint-deep);
+  }
+  .group-title .en{font-weight:500;color:var(--muted);font-size:.82rem;margin-left:6px;}
+
+  .opts{display:flex;flex-direction:column;gap:8px;}
+  .opt{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border-radius:9px;
+    border:1px solid var(--line);cursor:pointer;transition:background .12s,border-color .12s;}
+  .opt:hover{background:#F4F8F3;}
+  .opt input{margin-top:3px;accent-color:var(--accent);}
+  .opt .txt{font-size:.92rem;}
+  .opt .txt .en{color:var(--text);}
+  .opt .txt .zh{color:var(--muted);font-size:.85rem;}
+  .opt.checked{background:#EAF4EC;border-color:var(--mint-deep);}
+
+  /* likert / numeric scale */
+  .scale-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 2px;}
+  .scale-nums{display:flex;gap:5px;flex-wrap:wrap;}
+  .num-opt{position:relative;}
+  .num-opt input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;}
+  .num-opt span{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:30px;height:30px;padding:0 4px;border-radius:8px;
+    background:#F1F3EE;color:var(--muted);font-size:.85rem;font-weight:600;
+    border:1px solid var(--line);transition:all .12s;
+  }
+  .num-opt input:checked + span{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .num-opt input:focus + span{box-shadow:0 0 0 3px rgba(62,142,90,.25);}
+  .num-opt.na span{background:#EFEAD9;color:#7a6a4a;min-width:auto;font-size:.75rem;}
+  .endpoint{font-size:.8rem;color:var(--muted);max-width:150px;}
+  .endpoint.left{text-align:right;}
+  .scale-legend{
+    display:flex;gap:16px;align-items:center;flex-wrap:wrap;
+    background:#F1F6F0;border-radius:10px;padding:10px 14px;margin-bottom:8px;font-size:.84rem;color:var(--ink);
+  }
+  .scale-legend b{color:var(--accent);}
+
+  /* buttons */
+  .btn-row{display:flex;gap:12px;justify-content:space-between;margin-top:8px;}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;
+    padding:12px 26px;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;
+    border:1px solid transparent;transition:all .15s;text-decoration:none;
+  }
+  .btn-primary{background:var(--ink);color:#fff;}
+  .btn-primary:hover{background:var(--ink-soft);}
+  .btn-primary:disabled{background:#B9C4BB;cursor:not-allowed;}
+  .btn-ghost{background:transparent;color:var(--ink);border-color:var(--line);}
+  .btn-ghost:hover{background:#EAF0EA;}
+  .btn-accent{background:var(--accent);color:#fff;}
+  .btn-accent:hover{background:#2F7448;}
+
+  /* bottom-left admin entry */
+  .admin-link{
+    position:fixed;left:16px;bottom:14px;z-index:50;
+    padding:4px 8px;border-radius:6px;
+    background:rgba(251,247,239,.9);color:var(--muted);
+    font-size:.78rem;text-decoration:none;opacity:.7;
+  }
+  .admin-link:hover{color:var(--ink);opacity:1;text-decoration:underline;}
+
+  /* consent */
+  .consent-box{
+    background:#F1F6F0;border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;font-size:.9rem;color:var(--ink-soft);
+  }
+  .consent-check{
+    display:flex;align-items:center;gap:12px;margin-top:16px;padding:14px 16px;
+    border:2px dashed var(--mint-deep);border-radius:12px;cursor:pointer;font-weight:600;color:var(--ink);
+  }
+  .consent-check input{width:20px;height:20px;accent-color:var(--accent);cursor:pointer;}
+  .consent-check.checked{background:#EAF4EC;border-style:solid;}
+
+  /* result */
+  .profile-head{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 0 6px;}
+  .profile-head .pix{width:120px;height:120px;border-radius:16px;background:#F1F6F0;
+    display:flex;align-items:center;justify-content:center;padding:8px;border:2px solid var(--line);}
+  .profile-head .pix svg{width:100%;height:100%;image-rendering:pixelated;}
+  .profile-name{font-size:1.5rem;font-weight:800;color:var(--ink);margin:14px 0 2px;}
+  .profile-name .en{display:block;font-size:.95rem;font-weight:500;color:var(--muted);}
+  .profile-pill{display:inline-block;margin-top:6px;padding:4px 14px;border-radius:999px;color:#fff;font-weight:700;font-size:.85rem;}
+
+  .bars{margin-top:18px;}
+  .bar-row{margin-bottom:13px;}
+  .bar-label{display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:4px;}
+  .bar-label .v{font-weight:700;color:var(--ink);}
+  .bar-track{height:12px;background:#EDF1EA;border-radius:999px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:999px;background:var(--accent);width:0;transition:width .8s ease;}
+
+  .profile-desc,.profile-advice{
+    margin-top:14px;padding:14px 16px;border-radius:12px;font-size:.93rem;
+  }
+  .profile-desc{background:#F1F6F0;border-left:4px solid var(--accent);}
+  .profile-desc h4,.profile-advice h4{margin:0 0 6px;font-size:.9rem;color:var(--ink);}
+  .profile-advice{background:#FBF4E4;border-left:4px solid #E3A61B;}
+  .en-line{color:var(--muted);font-size:.85rem;display:block;margin-top:4px;}
+
+  .share-wrap{margin-top:20px;text-align:center;}
+
+  .disclaimer{
+    margin-top:22px;padding:14px 16px;border-radius:12px;background:#F6F1E7;
+    font-size:.82rem;color:var(--muted);border:1px solid var(--line);
+  }
+  .disclaimer b{color:var(--ink-soft);}
+
+  .success-banner{background:#E4F1E8;border:1px solid var(--mint-deep);color:var(--ink);
+    border-radius:10px;padding:12px 16px;font-weight:600;margin-bottom:16px;text-align:center;}
+
+  .loading{position:fixed;inset:0;background:rgba(31,61,43,.35);display:flex;align-items:center;justify-content:center;z-index:999;}
+  .loading-box{background:#fff;border-radius:14px;padding:26px 34px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.18);}
+  .spinner{width:38px;height:38px;border:4px solid var(--mint);border-top-color:var(--ink);border-radius:50%;margin:0 auto 12px;animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loading-box .txt{color:var(--ink);font-weight:600;font-size:.95rem;}
+
+  .screen{display:none;}
+  .screen.active{display:block;}
+  .fade{animation:fadeIn .35s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+  @media (max-width:600px){
+    .wrap{padding:16px 10px 40px;}
+    header.banner{padding:20px 16px;}
+    header.banner h1{font-size:1.2rem;}
+    .card{padding:16px 14px 20px;}
+    .btn{padding:12px 18px;font-size:.95rem;}
+    .endpoint{max-width:120px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===================== CONSENT SCREEN ===================== -->
+  <section id="screen-consent" class="screen active">
+    <header class="banner">
+      <h1>金融素养 · 金钱价值观 · 金融行为与财务幸福感调查<br>
+        <span class="en">Financial Literacy, Value, Attitude, Behavior, and Financial Well-Being</span></h1>
+      <div class="sub">请根据您的真实情况作答。本问卷约需 5–8 分钟，感谢您的宝贵时间。</div>
+    </header>
+
+    <div class="card">
+      <h2>知情同意 <span class="tag">Informed Consent</span></h2>
+      <div class="consent-box">
+        <p><b>English:</b> This questionnaire is designed to collect information regarding your financial literacy,
+        perceptions of money, your financial behavior, and perceived financial well-being. Your participation is entirely
+        voluntary, and you may withdraw from the survey at any time. Please be assured that your responses will remain
+        completely anonymous and confidential, and the collected data will be used solely for academic purposes.</p>
+        <p><b>中文：</b>本问卷旨在收集您的金融素养、金钱观、金融行为以及所感知的财务幸福感等信息。您的参与完全自愿，
+        您可随时退出调查。请放心，您的回答将被完全匿名并严格保密，所收集数据仅用于学术研究用途。</p>
+      </div>
+
+      <label id="consentCheck" class="consent-check">
+        <input type="checkbox" id="consent">
+        <span>☐ I agree to participate in this survey. 我同意参与本次调查。</span>
+      </label>
+      <p id="consentWarn" style="color:var(--warn);font-size:.85rem;display:none;margin:10px 0 0;">
+        请先勾选同意，才能进入问卷。Please agree to continue.</p>
+
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button class="btn btn-primary" id="btnStart">开始问卷 · Start</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SURVEY SCREEN ===================== -->
+  <section id="screen-survey" class="screen">
+    <div class="progress" role="progressbar" aria-label="问卷进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div id="surveyBody"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="btnBack" style="visibility:hidden;">← 上一步 Back</button>
+      <div style="flex:1;"></div>
+      <button class="btn btn-primary" id="btnNext">下一步 Next →</button>
+      <button class="btn btn-accent" id="btnSubmit" style="display:none;">提交问卷 Submit</button>
+    </div>
+  </section>
+
+  <!-- ===================== RESULT SCREEN ===================== -->
+  <section id="screen-result" class="screen">
+    <div class="card" id="resultCard"></div>
+  </section>
+
+  <div id="loading" class="loading" style="display:none;">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <div class="txt">正在提交… Submitting…</div>
+    </div>
+  </div>
+
+  <a class="admin-link" href="/admin/">后台登录</a>
+
+</div>
+
+<script>
+/* =========================================================================
+   提交接口
+   ========================================================================= */
+const submitUrl = `/api/submit`;
+const submissionToken = (globalThis.crypto && typeof crypto.randomUUID === `function`)
+  ? crypto.randomUUID()
+  : `${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+
+/* =========================================================================
+   数据定义
+   ========================================================================= */
+const PART_A = [
+  {
+    en:`Suppose you had RMB100 in a savings account and the interest rate was 2% per year. After 5 years, how much do you think you have in the account if you left the money to grow?`,
+    zh:`假设您的储蓄账户中有 100 元人民币，年利率为 2%。5 年后，如果让这笔钱持续增长，您认为账户里会有多少钱？`,
+    options:[
+      {en:`More than RMB102`, zh:`多于 102 元人民币`, correct:true},
+      {en:`Exactly RMB102`, zh:`正好 102 元`, correct:false},
+      {en:`Less than RMB102`, zh:`少于 102 元`, correct:false},
+      {en:`Do not know`, zh:`不知道`, correct:false},
+      {en:`Refuse to answer`, zh:`拒绝回答`, correct:false}
+    ]
+  },
+  {
+    en:`Imagine that the interest rate on your savings account was 1% per year and inflation was 2% per year. After 1 year, would you be able to buy … with the money in this account?`,
+    zh:`假设您储蓄账户的年利率为 1%，而通货膨胀率为 2%。1 年后，用账户里的钱，您能买到……？`,
+    options:[
+      {en:`Less than today`, zh:`比今天更少`, correct:true},
+      {en:`More than today`, zh:`比今天更多`, correct:false},
+      {en:`Exactly the same as today`, zh:`和今天一样多`, correct:false},
+      {en:`Do not know`, zh:`不知道`, correct:false},
+      {en:`Refuse to answer`, zh:`拒绝回答`, correct:false}
+    ]
+  },
+  {
+    en:`Buying a single company stock usually provides a safer return than a stock mutual fund.`,
+    zh:`购买单一公司股票通常比购买股票型共同基金更安全（回报更有保障）。`,
+    options:[
+      {en:`False`, zh:`错误`, correct:true},
+      {en:`True`, zh:`正确`, correct:false},
+      {en:`Do not know`, zh:`不知道`, correct:false},
+      {en:`Refuse to answer`, zh:`拒绝回答`, correct:false}
+    ]
+  },
+  {
+    en:`If interest rates rise, what will typically happen to bond prices?`,
+    zh:`如果利率上升，债券价格通常会怎样变化？`,
+    options:[
+      {en:`They will fall`, zh:`将会下降`, correct:true},
+      {en:`They will rise`, zh:`会上升`, correct:false},
+      {en:`They will stay the same`, zh:`保持不变`, correct:false},
+      {en:`There is no relationship between them`, zh:`两者没有关系`, correct:false},
+      {en:`Do not know`, zh:`不知道`, correct:false},
+      {en:`Refuse to answer`, zh:`拒绝回答`, correct:false}
+    ]
+  },
+  {
+    en:`A 15-year mortgage typically requires higher monthly payments than a 30-year mortgage, but the total interest paid over the life of the loan will be less.`,
+    zh:`15 年期房贷通常比 30 年期房贷的月供更高，但整个贷款期内支付的总利息会更少。`,
+    options:[
+      {en:`True`, zh:`正确`, correct:true},
+      {en:`False`, zh:`错误`, correct:false},
+      {en:`Do not know`, zh:`不知道`, correct:false},
+      {en:`Refuse to answer`, zh:`拒绝回答`, correct:false}
+    ]
+  }
+];
+
+const PART_B = [
+  // 1-5 Value of money
+  {g:`value`, en:`Money is a symbol of success.`, zh:`金钱是成功的象征。`},
+  {g:`value`, en:`Money will help an individual in demonstrating one’s personal capability.`, zh:`金钱有助于个人展现自身能力。`},
+  {g:`value`, en:`Money signifies one’s achievement.`, zh:`金钱代表个人的成就。`},
+  {g:`value`, en:`Money gives an individual autonomy and freedom.`, zh:`金钱赋予个人自主权与自由。`},
+  {g:`value`, en:`Money signifies one’s social status in the community.`, zh:`金钱代表个人在社会中的社会地位。`},
+  // 6-10 Attitude towards money
+  {g:`attitude`, en:`For me, money is a tool to accomplish goals.`, zh:`对我而言，金钱是实现目标的工具。`},
+  {g:`attitude`, en:`For me, money gives an individual the freedom to pursue personal aspirations.`, zh:`对我而言，金钱赋予个人追求个人理想的自由。`},
+  {g:`attitude`, en:`For me, money is desirable.`, zh:`对我而言，金钱是值得向往的。`},
+  {g:`attitude`, en:`For me, money is a tool to make friends.`, zh:`对我而言，金钱是结交朋友的工具。`},
+  {g:`attitude`, en:`I am prepared to do everything it takes to get money.`, zh:`为了得到钱，我愿意不惜一切代价。`},
+  // 11-21 Financial behavior
+  {g:`behavior`, en:`I do not spend money thoughtlessly; I would rather save it for a rainy day.`, zh:`我不会随意花钱，而更愿意存钱以备不时之需。`},
+  {g:`behavior`, en:`Putting money into personal savings is a regular habit for me.`, zh:`将钱存入个人储蓄对我而言是一种固定习惯。`},
+  {g:`behavior`, en:`I actively map out and execute the steps required to reach my personal saving goals.`, zh:`我会主动规划并执行达成个人储蓄目标所需的步骤。`},
+  {g:`behavior`, en:`I carefully monitor my day-to-day spending.`, zh:`我会仔细关注自己的日常开销。`},
+  {g:`behavior`, en:`I routinely delay purchases until I have carefully evaluated their financial consequences.`, zh:`我通常会先仔细评估购买行为的财务后果，再决定是否购买。`},
+  {g:`behavior`, en:`I successfully resist temptations that could disrupt my budget goals.`, zh:`我能够成功抵制可能打乱我预算目标的诱惑。`},
+  {g:`behavior`, en:`I know exactly when to say "no" to discretionary spending.`, zh:`我很清楚何时应对非必要支出说"不"。`},
+  {g:`behavior`, en:`I actively purchase financial assets such as stocks, mutual funds, or ETFs.`, zh:`我会主动购买股票、共同基金或 ETF 等金融资产。`},
+  {g:`behavior`, en:`I contribute regularly to a dedicated retirement account.`, zh:`我会定期向专门的退休账户缴款。`},
+  {g:`behavior`, en:`I diversify my investment portfolio across different asset classes to manage risk.`, zh:`我会将投资组合分散于不同资产类别以管理风险。`},
+  {g:`behavior`, en:`I reinvest investment dividends or profits to maximize compound interest.`, zh:`我会将投资分红或收益再投资，以实现复利最大化。`},
+  // 22-26 AI
+  {g:`ai`, en:`AI helps me set financial goals.`, zh:`AI 帮助我设定财务目标。`},
+  {g:`ai`, en:`AI makes managing my personal finances easier.`, zh:`AI 使我的个人财务管理更加轻松。`},
+  {g:`ai`, en:`AI helps me make better financial decisions.`, zh:`AI 帮助我做出更好的财务决策。`},
+  {g:`ai`, en:`AI helps me make smarter investment choices.`, zh:`AI 帮助我做出更明智的投资选择。`},
+  {g:`ai`, en:`AI assists me in tracking my spending and budgeting.`, zh:`AI 协助我记录支出并制定预算。`}
+];
+
+const PART_C = [
+  {en:`What do you feel is the level of your financial stress today?`, zh:`您今天感受到的财务压力有多大？`,
+   minEn:`Overwhelming Stress`, minZh:`压力极大`, maxEn:`No Stress at All`, maxZh:`完全没有压力`, na:false},
+  {en:`How satisfied you are with your present financial situation?`, zh:`您对目前的财务状况有多满意？`,
+   minEn:`Completely Dissatisfied`, minZh:`完全不满意`, maxEn:`Completely Satisfied`, maxZh:`完全满意`, na:false},
+  {en:`How do you feel about your current financial situation?`, zh:`您如何看待自己当前的财务状况？`,
+   minEn:`Feel Overwhelmed`, minZh:`感到不堪重负`, maxEn:`Feel Comfortable`, maxZh:`感到宽裕安心`, na:false},
+  {en:`How confident are you that you could find the money to pay for a financial emergency that costs about CNY 5000?`, zh:`您有多大信心能够筹到资金，以支付一笔约 5000 元人民币的财务应急支出？`,
+   minEn:`No Confidence`, minZh:`完全没有信心`, maxEn:`High Confidence`, maxZh:`信心很高`, na:false},
+  {en:`How frequently do you find your income just enough for your monthly expenses?`, zh:`您多久会觉得收入刚好只够支付每月的开销？`,
+   minEn:`All the time`, minZh:`一直如此`, maxEn:`Never`, maxZh:`从未如此`, na:false},
+  {en:`How stressed do you feel about your personal finances in general?`, zh:`总体而言，您对自己的个人财务状况感到多大压力？`,
+   minEn:`Overwhelming Stress`, minZh:`压力极大`, maxEn:`No Stress at All`, maxZh:`完全没有压力`, na:false},
+  {en:`How confident are you that you (and your spouse) will have enough money to live comfortably through retirement?`, zh:`您有多大信心，认为自己（及配偶）在退休后会有足够的钱过上舒适的生活？`,
+   minEn:`No Confidence`, minZh:`完全没有信心`, maxEn:`High Confidence`, maxZh:`信心很高`, na:false},
+  {en:`How often do you worry about whether you will have enough money to provide your kid(s) with a decent environment?`, zh:`您多久会担心自己是否有足够的钱为孩子提供良好的成长环境？`,
+   minEn:`Worry All the Time`, minZh:`一直担心`, maxEn:`Never Worry`, maxZh:`从不担心`, na:true},
+  {en:`How often do you worry about whether you can support your kid(s) financially in pursuing his/her higher education?`, zh:`您多久会担心自己是否能在经济上支持孩子完成高等教育？`,
+   minEn:`Worry All the Time`, minZh:`一直担心`, maxEn:`Never Worry`, maxZh:`从不担心`, na:true}
+];
+
+const PART_D = [
+  {en:`Gender`, zh:`性别`, options:[
+    {en:`Male`, zh:`男`},{en:`Female`, zh:`女`}]},
+  {en:`Age`, zh:`年龄`, options:[
+    {en:`18-20`, zh:`18–20`},{en:`20-29`, zh:`20–29`},{en:`30-39`, zh:`30–39`},
+    {en:`40-49`, zh:`40–49`},{en:`50 and above`, zh:`50 岁及以上`}]},
+  {en:`Status`, zh:`现状`, options:[
+    {en:`Single, live with parents`, zh:`单身与父母同住`},{en:`Single, live alone`, zh:`单身独居`},
+    {en:`Married without kids`, zh:`已婚无子女`},{en:`Married with kid(s)`, zh:`已婚有子女`},{en:`Others`, zh:`其他`}]},
+  {en:`Qualification`, zh:`学历`, options:[
+    {en:`High School`, zh:`高中`},{en:`Bachelor`, zh:`本科`},{en:`Masters or above`, zh:`硕士及以上`},{en:`Others`, zh:`其他`}]},
+  {en:`Industry`, zh:`行业`, options:[
+    {en:`Casino/hotel`, zh:`赌场酒店业`},{en:`Retailing`, zh:`零售业`},{en:`Govt./public`, zh:`政府公共部门`},
+    {en:`Banking/finance`, zh:`银行金融业`},{en:`Others`, zh:`其他`}]},
+  {en:`Position/Title`, zh:`职位`, options:[
+    {en:`Frontline/junior staff`, zh:`一线初级员工`},{en:`Supporting/technical`, zh:`支持技术岗`},
+    {en:`Administrative/professional`, zh:`行政专业岗`},{en:`Manager/executive`, zh:`经理高管`},{en:`Others`, zh:`其他`}]},
+  {en:`Working experience`, zh:`工作年限`, options:[
+    {en:`< 1yr`, zh:`不足 1 年`},{en:`1 to <2 yrs`, zh:`1–2 年`},{en:`2 to <4 yrs`, zh:`2–4 年`},
+    {en:`4 to < 8 yrs`, zh:`4–8 年`},{en:`8 yrs & above`, zh:`8 年及以上`}]},
+  {en:`Personal monthly income (RMB)`, zh:`个人月收入（人民币）`, options:[
+    {en:`<5000`, zh:`< 5000`},{en:`5000-9999`, zh:`5000–9999`},{en:`10000-14999`, zh:`10000–14999`},
+    {en:`15000-19999`, zh:`15000–19999`},{en:`>=20000`, zh:`≥ 20000`}]},
+  {en:`You work in …`, zh:`工作地点`, options:[
+    {en:`South China`, zh:`华南`},{en:`East China`, zh:`华东`},{en:`Central China`, zh:`华中`},
+    {en:`Southwest China`, zh:`西南`},{en:`North China`, zh:`华北`},{en:`Northeast China`, zh:`东北`},
+    {en:`Northwest China`, zh:`西北`}]}
+];
+
+/* =========================================================================
+   像素小人（内联 SVG，12×12 网格，每格 10px）
+   ========================================================================= */
+const BASE_GRID = [
+  "....hhhh....",
+  "...hhhhhh...",
+  "...hssssh...",
+  "...hseesh...",
+  "...hssssh...",
+  "....ssss....",
+  "...cccccc...",
+  "..sccccccs..",
+  "..sccccccs..",
+  "...cccccc...",
+  "...cc..cc...",
+  "...kk..kk..."
+];
+
+const CHAR = {
+  builder:{
+    color:`#3E8E5A`, light:`#A8D8B9`, palette:{s:`#F0C79A`,h:`#3A2E22`,e:`#22332B`,k:`#24372B`,c:`#3E8E5A`},
+    props:[
+      {x:0,y:5,w:2,h:1,f:`#2A5E3D`},{x:0,y:6,w:2,h:4,f:`#2A5E3D`},
+      {x:1,y:6,w:1,h:4,f:`#8FD3A8`},
+      {x:0,y:7,w:2,h:1,f:`#F5F7F0`},{x:0,y:9,w:2,h:1,f:`#F5F7F0`},
+      {x:1,y:10,w:1,h:1,f:`#2A5E3D`}
+    ]
+  },
+  seeker:{
+    color:`#D99A1E`, light:`#F2CE7B`, palette:{s:`#F0C79A`,h:`#3A2E22`,e:`#22332B`,k:`#24372B`,c:`#E3A61B`},
+    props:[
+      {x:4,y:3,w:4,h:1,f:`#2B2B2B`},{x:3,y:3,w:1,h:1,f:`#2B2B2B`},{x:8,y:3,w:1,h:1,f:`#2B2B2B`},
+      {x:9,y:6,w:3,h:3,f:`#FBF8F1`},{x:9,y:6,w:3,h:1,f:`#3A6B4A`},
+      {x:9,y:7,w:1,h:1,f:`#C9A227`},{x:10,y:7,w:1,h:1,f:`#C9A227`},{x:11,y:7,w:1,h:1,f:`#C9A227`},
+      {x:9,y:8,w:1,h:1,f:`#C9A227`},{x:10,y:8,w:1,h:1,f:`#C9A227`},{x:11,y:8,w:1,h:1,f:`#C9A227`}
+    ]
+  },
+  lifer:{
+    color:`#E07B39`, light:`#F4B08A`, palette:{s:`#F0C79A`,h:`#3A2E22`,e:`#22332B`,k:`#24372B`,c:`#E8823A`},
+    props:[
+      {x:10,y:4,w:1,h:1,f:`#F0C79A`},{x:9,y:5,w:2,h:1,f:`#F0C79A`},
+      {x:10,y:3,w:1,h:2,f:`#5FA45F`},{x:9,y:4,w:1,h:1,f:`#5FA45F`},
+      {x:9,y:2,w:1,h:1,f:`#E85D75`},{x:11,y:2,w:1,h:1,f:`#E85D75`},{x:10,y:1,w:1,h:1,f:`#E85D75`},
+      {x:10,y:2,w:1,h:1,f:`#F4C430`},
+      {x:5,y:4,w:2,h:1,f:`#C06A4A`}
+    ]
+  },
+  leverager:{
+    color:`#3E7BBF`, light:`#9EC3EA`, palette:{s:`#F0C79A`,h:`#3A2E22`,e:`#22332B`,k:`#24372B`,c:`#3E7BBF`},
+    props:[
+      {x:4,y:6,w:1,h:1,f:`#6FA8E8`},{x:5,y:6,w:1,h:1,f:`#6FA8E8`},
+      {x:4,y:7,w:2,h:2,f:`#1C3A5E`},{x:4,y:7,w:2,h:1,f:`#6FA8E8`},
+      {x:4,y:9,w:1,h:1,f:`#6FA8E8`},{x:5,y:9,w:1,h:1,f:`#6FA8E8`},
+      {x:1,y:1,w:1,h:1,f:`#BFE0FF`},{x:10,y:1,w:1,h:1,f:`#BFE0FF`},
+      {x:2,y:5,w:1,h:1,f:`#FFFFFF`},{x:9,y:6,w:1,h:1,f:`#FFFFFF`},
+      {x:1,y:8,w:1,h:1,f:`#BFE0FF`},{x:11,y:9,w:1,h:1,f:`#BFE0FF`}
+    ]
+  },
+  adapter:{
+    color:`#8A5BBF`, light:`#C9A6E3`, palette:{s:`#F0C79A`,h:`#3A2E22`,e:`#22332B`,k:`#24372B`,c:`#8A5BBF`},
+    props:[
+      {x:4,y:6,w:1,h:1,f:`#E0567A`},{x:7,y:6,w:1,h:1,f:`#E0567A`},
+      {x:4,y:7,w:4,h:1,f:`#E0567A`},{x:5,y:8,w:2,h:1,f:`#E0567A`},{x:6,y:9,w:1,h:1,f:`#E0567A`},
+      {x:4,y:7,w:1,h:1,f:`#F0819A`},
+      {x:3,y:7,w:1,h:1,f:`#F0C79A`},{x:8,y:7,w:1,h:1,f:`#F0C79A`}
+    ]
+  }
+};
+
+function pixelSvg(key){
+  const ch = CHAR[key];
+  let cells = '';
+  for(let y=0;y<12;y++){
+    const row = BASE_GRID[y];
+    for(let x=0;x<12;x++){
+      const c = row[x];
+      if(c==='.' || !ch.palette[c]) continue;
+      cells += `<rect x="${x*10}" y="${y*10}" width="10" height="10" fill="${ch.palette[c]}"/>`;
+    }
+  }
+  let ps = '';
+  for(const p of ch.props){
+    ps += `<rect x="${p.x*10}" y="${p.y*10}" width="${p.w*10}" height="${p.h*10}" fill="${p.f}"/>`;
+  }
+  return `<svg viewBox="0 0 120 120" width="120" height="120" shape-rendering="crispEdges" role="img" aria-label="pixel avatar">${cells}${ps}</svg>`;
+}
+
+/* =========================================================================
+   画像档案
+   ========================================================================= */
+const PROFILES = {
+  builder:{
+    key:`builder`,
+    name:`远见筑造者`, nameEn:`Far-sighted Builder`,
+    desc:`你的金融素养较高，重视金钱的长期价值，储蓄与投资行为稳健而自律，财务幸福感良好。你善于规划、为未来奠基，是长期主义的践行者。`,
+    descEn:`High financial literacy; you value money’s long-term worth, and your saving and investing habits are steady and disciplined, with good financial well-being. A long-term planner building a secure future.`,
+    advice:`继续保持系统的储蓄与投资节奏，可进一步优化资产配置、完善退休规划，并适时借助工具提升管理效率。`,
+    adviceEn:`Keep your systematic saving and investing rhythm; further optimize asset allocation and retirement planning, and use tools to improve efficiency.`
+  },
+  seeker:{
+    key:`seeker`,
+    name:`慎思求索者`, nameEn:`Prudent Seeker`,
+    desc:`你的金融素养较好，态度审慎、善于计算与评估，行为偏谨慎，财务幸福感中等。你正处于稳步积累与持续学习阶段。`,
+    descEn:`Good financial literacy; prudent, calculating, and evaluative; cautious behavior and moderate well-being. You are in a phase of steady accumulation and continuous learning.`,
+    advice:`在谨慎的基础上，可适度尝试多元化投资，逐步提升资产增值能力，并持续扩充理财知识。`,
+    adviceEn:`On a prudent foundation, gradually try diversified investing to enhance asset growth, and keep expanding your financial knowledge.`
+  },
+  lifer:{
+    key:`lifer`,
+    name:`随心生活者`, nameEn:`Free-spirited Lifer`,
+    desc:`你更看重当下的自由与体验，金钱观较为洒脱，储蓄与投资行为偏弱，但通常压力感较低。你活在当下、享受生活。`,
+    descEn:`You prioritize present freedom and experience; your view of money is relaxed, and saving and investing habits are weaker, but you generally feel lower financial stress. You live in the moment.`,
+    advice:`在享受当下的同时，可先建立应急基金与基础储蓄，为未来多留一份从容与底气。`,
+    adviceEn:`While enjoying the present, build an emergency fund and basic savings to leave more ease and security for the future.`
+  },
+  leverager:{
+    key:`leverager`,
+    name:`智识借势者`, nameEn:`Knowledge Leverager`,
+    desc:`你的金融素养较高，善于借助 AI 等工具提升财务管理与投资决策，行为活跃，财务幸福感中等。你用知识与工具放大自己的能力。`,
+    descEn:`Strong financial literacy; adept at leveraging AI and other tools to enhance money management and investing decisions, with active behavior and moderate well-being. You amplify capability with knowledge and tools.`,
+    advice:`善用工具的同时，保持对 AI 建议的独立判断，巩固长期资产配置与风险控制。`,
+    adviceEn:`While using tools well, keep independent judgment over AI advice, and consolidate long-term asset allocation and risk control.`
+  },
+  adapter:{
+    key:`adapter`,
+    name:`内观调适者`, nameEn:`Introspective Adapter`,
+    desc:`你的财务压力感较高、幸福感偏低，但心态内省、重视情绪与生活平衡，行为稳健偏保守。你向内探寻、寻求调适。`,
+    descEn:`Higher financial stress and lower well-being, yet introspective and mindful of emotional and life balance; steady but conservative behavior. You look inward and seek adaptation.`,
+    advice:`可先建立应急储备、逐步学习理财知识，并通过预算管理缓解财务焦虑，稳步改善财务状况。`,
+    adviceEn:`Build an emergency reserve first, learn financial knowledge step by step, and ease financial anxiety through budgeting to steadily improve your situation.`
+  }
+};
+
+/* 画像匹配原型向量： [金融素养, 价值观, 态度, 行为, AI, 幸福感] 各 0~1 */
+const ARCHETYPES = [
+  {key:`builder`,   v:[0.9, 0.85, 0.7, 0.9, 0.45, 0.8]},
+  {key:`seeker`,    v:[0.7, 0.5,  0.5, 0.7, 0.35, 0.6]},
+  {key:`lifer`,     v:[0.2, 0.2,  0.3, 0.2, 0.3,  0.7]},
+  {key:`leverager`, v:[0.8, 0.6,  0.6, 0.6, 0.9,  0.55]},
+  {key:`adapter`,   v:[0.3, 0.4,  0.5, 0.5, 0.35, 0.2]}
+];
+
+/* =========================================================================
+   渲染与流程
+   ========================================================================= */
+const PARTS = [`A`,`B`,`C`,`D`];
+let currentPart = 0;
+const answers = { A:{}, B:{}, C:{}, D:{} };
+
+function groupTitle(g){
+  const map = {
+    value:`金钱价值观 Value of money`,
+    attitude:`金钱态度 Attitude towards money`,
+    behavior:`金融行为 Financial behavior`,
+    ai:`人工智能（AI）使用 Artificial Intelligence (AI) for finance`
+  };
+  return map[g] || g;
+}
+
+function buildSurvey(){
+  let html = '';
+  // ---- Part A
+  html += `<div class="card part-card" id="part-A" style="display:none;">
+    <h2>Part A <span class="tag">金融素养 · Financial Literacy</span></h2>
+    <p class="lead">请回答以下 5 道选择题。Please answer the following five questions.</p>`;
+  PART_A.forEach((q,i)=>{
+    html += `<div class="q" data-part="A" data-idx="${i}">
+      <div class="q-text"><span class="en">${i+1}. ${q.en}</span><span class="zh">${q.zh}</span></div>
+      <div class="opts">`;
+    q.options.forEach((o,oi)=>{
+      html += `<label class="opt" data-name="A${i}" data-val="${oi}">
+        <input type="radio" name="A${i}" value="${oi}">
+        <span class="txt"><span class="en">${o.en}</span><span class="zh">${o.zh}</span></span></label>`;
+    });
+    html += `</div><div class="missing-hint">※ 请选择本题。Please select an option.</div></div>`;
+  });
+  html += `</div>`;
+
+  // ---- Part B
+  html += `<div class="card part-card" id="part-B" style="display:none;">
+    <h2>Part B <span class="tag">金钱价值观 · 态度 · 行为 · AI</span></h2>
+    <p class="lead">请根据您的同意程度选择 1–5。Please indicate your level of agreement (1–5).</p>
+    <div class="scale-legend">
+      <span><b>1</b> = 非常不同意 Strongly disagree</span>
+      <span><b>2</b> = 不同意 Disagree</span>
+      <span><b>3</b> = 中立 Neutral</span>
+      <span><b>4</b> = 同意 Agree</span>
+      <span><b>5</b> = 非常同意 Strongly agree</span>
+    </div>`;
+  let lastG = null;
+  PART_B.forEach((q,i)=>{
+    if(q.g !== lastG){
+      html += `<div class="group-title">${groupTitle(q.g)}</div>`;
+      lastG = q.g;
+    }
+    html += `<div class="q" data-part="B" data-idx="${i}">
+      <div class="q-text"><span class="en">${i+1}. ${q.en}</span><span class="zh">${q.zh}</span></div>
+      <div class="scale-row">
+        <span class="endpoint left">1<br>不同意</span>
+        <div class="scale-nums">`;
+    for(let v=1;v<=5;v++){
+      html += `<label class="num-opt"><input type="radio" name="B${i}" value="${v}"><span>${v}</span></label>`;
+    }
+    html += `</div><span class="endpoint">5<br>同意</span></div>
+      <div class="missing-hint">※ 请选择本题。Please select an option.</div></div>`;
+  });
+  html += `</div>`;
+
+  // ---- Part C
+  html += `<div class="card part-card" id="part-C" style="display:none;">
+    <h2>Part C <span class="tag">财务幸福感 · Financial Well-Being</span></h2>
+    <p class="lead">请按 1–10 分作答。Please rate on a scale of 1 to 10.</p>`;
+  PART_C.forEach((q,i)=>{
+    html += `<div class="q" data-part="C" data-idx="${i}">
+      <div class="q-text"><span class="en">${i+1}. ${q.en}</span><span class="zh">${q.zh}</span></div>
+      <div class="scale-row">
+        <span class="endpoint left">1 · ${q.minEn}<br>${q.minZh}</span>
+        <div class="scale-nums">`;
+    for(let v=1;v<=10;v++){
+      html += `<label class="num-opt"><input type="radio" name="C${i}" value="${v}"><span>${v}</span></label>`;
+    }
+    if(q.na){
+      html += `<label class="num-opt na" style="margin-left:8px;"><input type="radio" name="C${i}" value="NA"><span>N/A 不适用（无子女）</span></label>`;
+    }
+    html += `</div><span class="endpoint">10 · ${q.maxEn}<br>${q.maxZh}</span></div>
+      <div class="missing-hint">※ 请选择本题。Please select an option.</div></div>`;
+  });
+  html += `</div>`;
+
+  // ---- Part D
+  html += `<div class="card part-card" id="part-D" style="display:none;">
+    <h2>Part D <span class="tag">个人背景信息 · Personal Profile</span></h2>
+    <p class="lead">请选择最符合您情况的选项。Please select the option that best describes you.</p>`;
+  PART_D.forEach((q,i)=>{
+    html += `<div class="q" data-part="D" data-idx="${i}">
+      <div class="q-text"><span class="en">${i+1}. ${q.en} · <span class="lead-lbl">${q.zh}</span></span></div>
+      <div class="opts">`;
+    q.options.forEach((o,oi)=>{
+      html += `<label class="opt" data-name="D${i}" data-val="${oi}">
+        <input type="radio" name="D${i}" value="${oi}">
+        <span class="txt"><span class="en">${o.en}</span><span class="zh">${o.zh}</span></span></label>`;
+    });
+    html += `</div><div class="missing-hint">※ 请选择本题。Please select an option.</div></div>`;
+  });
+  html += `</div>`;
+
+  document.getElementById(`surveyBody`).innerHTML = html;
+  bindOpts();
+}
+
+const TOTAL_QUESTIONS = PART_A.length + PART_B.length + PART_C.length + PART_D.length;
+
+function renderProgress(){
+  const answered = PARTS.reduce((n,p)=> n + Object.keys(answers[p]).length, 0);
+  const pct = TOTAL_QUESTIONS ? Math.round(answered / TOTAL_QUESTIONS * 100) : 0;
+  const fill = document.getElementById(`progressFill`);
+  if(!fill) return;
+  fill.style.width = pct + `%`;
+  if(fill.parentElement) fill.parentElement.setAttribute(`aria-valuenow`, String(pct));
+}
+
+function bindOpts(){
+  document.querySelectorAll(`.opt`).forEach(lbl=>{
+    const inp = lbl.querySelector(`input`);
+    inp.addEventListener(`change`,()=>{
+      // highlight
+      document.querySelectorAll(`.opt[data-name="${lbl.dataset.name}"]`).forEach(o=>o.classList.remove(`checked`));
+      lbl.classList.add(`checked`);
+      markValid(lbl.dataset.name, true);
+      // record
+      const name = lbl.dataset.name;
+      const part = name[0];
+      answers[part][name] = inp.value;
+      refreshButtons();
+    });
+  });
+  document.querySelectorAll(`.num-opt input`).forEach(inp=>{
+    inp.addEventListener(`change`,()=>{
+      const name = inp.name;
+      const part = name[0];
+      answers[part][name] = inp.value;
+      markValid(name, true);
+      refreshButtons();
+    });
+  });
+}
+
+function markValid(name, ok){
+  // find the .q that contains input[name]
+  const qEl = document.querySelector(`.q input[name="${name}"]`)?.closest(`.q`);
+  if(qEl){ qEl.classList.remove(`invalid`); }
+}
+
+function validatePart(part){
+  let missing = [];
+  let names = [];
+  if(part===`A`) names = PART_A.map((_,i)=>`A${i}`);
+  if(part===`B`) names = PART_B.map((_,i)=>`B${i}`);
+  if(part===`C`) names = PART_C.map((_,i)=>`C${i}`);
+  if(part===`D`) names = PART_D.map((_,i)=>`D${i}`);
+  names.forEach(n=>{
+    if(answers[part][n] === undefined) missing.push(n);
+  });
+  // mark invalid
+  document.querySelectorAll(`.q[data-part="${part}"]`).forEach(qEl=>{
+    const name = part + qEl.dataset.idx;
+    if(answers[part][name] === undefined) qEl.classList.add(`invalid`);
+    else qEl.classList.remove(`invalid`);
+  });
+  return missing;
+}
+
+function showPart(i){
+  currentPart = i;
+  PARTS.forEach((p,j)=>{
+    const el = document.getElementById(`part-${p}`);
+    if(el) el.style.display = (j===i) ? `block` : `none`;
+  });
+  document.getElementById(`btnBack`).style.visibility = (i===0) ? `hidden` : `visible`;
+  const isLast = (i===PARTS.length-1);
+  document.getElementById(`btnNext`).style.display = isLast ? `none` : `inline-flex`;
+  document.getElementById(`btnSubmit`).style.display = isLast ? `inline-flex` : `none`;
+  renderProgress();
+  window.scrollTo({top:0, behavior:`smooth`});
+}
+
+function refreshButtons(){
+  renderProgress();
+}
+
+/* =========================================================================
+   计分与画像
+   ========================================================================= */
+function score(){
+  // 金融素养 0-5
+  let FL = 0;
+  PART_A.forEach((q,i)=>{
+    const idx = parseInt(answers.A[`A${i}`],10);
+    if(!isNaN(idx) && q.options[idx] && q.options[idx].correct) FL++;
+  });
+  // Part B 分量表
+  let VM=0, AM=0, FB=0, AI=0;
+  PART_B.forEach((q,i)=>{
+    const v = parseInt(answers.B[`B${i}`],10);
+    if(isNaN(v)) return;
+    if(q.g===`value`) VM+=v;
+    else if(q.g===`attitude`) AM+=v;
+    else if(q.g===`behavior`) FB+=v;
+    else if(q.g===`ai`) AI+=v;
+  });
+  // 财务幸福感：1-10 均值（跳过 N/A）
+  let sum=0, cnt=0;
+  PART_C.forEach((q,i)=>{
+    const v = answers.C[`C${i}`];
+    if(v===`NA` || v===undefined) return;
+    const n = parseFloat(v);
+    if(!isNaN(n)){ sum+=n; cnt++; }
+  });
+  const FW = cnt>0 ? sum/cnt : null;
+  return {FL, VM, AM, FB, AI, FW};
+}
+
+function matchProfile(s){
+  const norm = [
+    s.FL/5,
+    (s.VM-5)/20,
+    (s.AM-5)/20,
+    (s.FB-11)/44,
+    (s.AI-5)/20,
+    (s.FW===null ? 0.5 : (s.FW-1)/9)
+  ];
+  let best=null, bestD=Infinity;
+  for(const a of ARCHETYPES){
+    let d=0;
+    for(let k=0;k<6;k++) d += (norm[k]-a.v[k])*(norm[k]-a.v[k]);
+    if(d<bestD){ bestD=d; best=a.key; }
+  }
+  return best;
+}
+
+/* =========================================================================
+   结果页渲染
+   ========================================================================= */
+function fmt(n, dec){
+  if(n===null || n===undefined || isNaN(n)) return `—`;
+  return dec ? n.toFixed(dec) : String(n);
+}
+
+function renderResult(success){
+  const s = score();
+  const pKey = matchProfile(s);
+  const prof = PROFILES[pKey];
+  const ch = CHAR[pKey];
+
+  const bars = [
+    {label:`金融素养 Financial Literacy`, value:s.FL, max:5},
+    {label:`金钱价值观 Value of Money`, value:s.VM, max:25},
+    {label:`金钱态度 Attitude to Money`, value:s.AM, max:25},
+    {label:`金融行为 Financial Behavior`, value:s.FB, max:55},
+    {label:`AI 使用 AI Usage`, value:s.AI, max:25},
+    {label:`财务幸福感 Financial Well-Being`, value:s.FW, max:10, dec:true}
+  ];
+
+  let barsHtml = `<div class="bars">`;
+  bars.forEach(b=>{
+    const pct = b.value===null ? 0 : Math.min(100, b.value/b.max*100);
+    const disp = fmt(b.value, b.dec);
+    barsHtml += `<div class="bar-row">
+      <div class="bar-label"><span>${b.label}</span><span class="v">${disp} / ${b.max}</span></div>
+      <div class="bar-track"><div class="bar-fill" style="background:${prof.color};width:0" data-w="${pct}"></div></div>
+    </div>`;
+  });
+  barsHtml += `</div>`;
+
+  const html = `
+    ${success ? `<div class="success-banner">✓ 提交成功，感谢参与 · Submitted successfully. Thank you for your participation.</div>` : ``}
+    <div class="profile-head fade">
+      <div class="pix">${pixelSvg(pKey)}</div>
+      <div class="profile-name">${prof.name}<span class="en">${prof.nameEn}</span></div>
+      <div class="profile-pill" style="background:${prof.color};">${prof.nameEn}</div>
+    </div>
+    ${barsHtml}
+    <div class="profile-desc fade">
+      <h4>画像解读 · Profile</h4>
+      ${prof.desc}
+      <span class="en-line">${prof.descEn}</span>
+    </div>
+    <div class="profile-advice fade">
+      <h4>建议 · Advice</h4>
+      ${prof.advice}
+      <span class="en-line">${prof.adviceEn}</span>
+    </div>
+    <div class="share-wrap">
+      <button class="btn btn-accent" id="btnShare">分享结果 · Share</button>
+      <button class="btn btn-ghost" id="btnRestart">重新填写 · Restart</button>
+    </div>
+    <div class="disclaimer">
+      <b>学术免责声明 · Academic Disclaimer：</b>本问卷仅用于毕业论文的学术研究，问卷数据将被匿名处理并严格保密，
+      仅作统计分析用途，不涉及任何商业用途或个人身份识别。所呈现的“金融属性画像”为基于量表得分的描述性反馈，仅作参考，
+      不构成任何投资、理财或心理咨询建议。<br>
+      This questionnaire is used solely for academic research for a graduation thesis. Responses are anonymized and kept strictly
+      confidential, and are used only for statistical analysis, without any commercial purpose or personal identification. The
+      "financial attribute profile" is descriptive feedback based on scale scores and is for reference only, not constituting any
+      investment, financial, or psychological advice.
+    </div>
+  `;
+  document.getElementById(`resultCard`).innerHTML = html;
+
+  // 动画：宽度
+  requestAnimationFrame(()=>{
+    setTimeout(()=>{
+      document.querySelectorAll(`.bar-fill`).forEach(f=>{
+        f.style.width = f.dataset.w + `%`;
+      });
+    }, 60);
+  });
+
+  document.getElementById(`btnShare`).addEventListener(`click`, shareResult);
+  document.getElementById(`btnRestart`).addEventListener(`click`, ()=>{ location.reload(); });
+}
+
+function shareResult(){
+  const s = score();
+  const pKey = matchProfile(s);
+  const prof = PROFILES[pKey];
+  const text = `我的金融属性画像 · My Financial Profile：${prof.name}（${prof.nameEn}）\n`+
+    `金融素养 Financial Literacy：${fmt(s.FL)}/5\n`+
+    `金钱价值观 Value of Money：${fmt(s.VM)}/25\n`+
+    `金钱态度 Attitude to Money：${fmt(s.AM)}/25\n`+
+    `金融行为 Financial Behavior：${fmt(s.FB)}/55\n`+
+    `AI 使用 AI Usage：${fmt(s.AI)}/25\n`+
+    `财务幸福感 Financial Well-Being：${fmt(s.FW,true)}/10`;
+  if(navigator.share){
+    navigator.share({title:`金融属性画像`, text}).catch(()=>{});
+  } else if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(()=>{
+      alert(`结果已复制到剪贴板。Result copied to clipboard.`);
+    }).catch(()=>{ alert(text); });
+  } else {
+    alert(text);
+  }
+}
+
+function collectData(){
+  const s = score();
+  const pKey = matchProfile(s);
+  const d = {};
+  d.timestamp = new Date().toISOString().replace(`T`,` `).slice(0,19);
+  d.consent = `Yes`;
+  PART_A.forEach((q,i)=>{
+    const idx = parseInt(answers.A[`A${i}`],10);
+    d[`A${i+1}`] = (!isNaN(idx) && q.options[idx]) ? q.options[idx].en : ``;
+  });
+  PART_B.forEach((q,i)=>{ d[`B${i+1}`] = answers.B[`B${i}`] ?? ``; });
+  PART_C.forEach((q,i)=>{
+    const v = answers.C[`C${i}`];
+    d[`C${i+1}`] = v===`NA` ? `N/A` : (v ?? ``);
+  });
+  PART_D.forEach((q,i)=>{
+    const idx = parseInt(answers.D[`D${i}`],10);
+    d[`D${i+1}`] = (!isNaN(idx) && q.options[idx]) ? q.options[idx].en : ``;
+  });
+  d.FL_score = s.FL;
+  d.VM_score = s.VM;
+  d.AM_score = s.AM;
+  d.FB_score = s.FB;
+  d.AI_score = s.AI;
+  d.FW_score = (s.FW===null) ? `` : Number(s.FW.toFixed(2));
+  d.profile = pKey;
+  return d;
+}
+
+/* =========================================================================
+   导航与提交
+   ========================================================================= */
+function goNext(){
+  const part = PARTS[currentPart];
+  const missing = validatePart(part);
+  if(missing.length>0){
+    const firstMissing = document.querySelector(`.q[data-part="${part}"].invalid`);
+    if(firstMissing) firstMissing.scrollIntoView({behavior:`smooth`, block:`center`});
+    alert(`本部分还有 ${missing.length} 题未作答，请完成后再继续。\n${missing.length} question(s) still unanswered in this part.`);
+    return;
+  }
+  if(currentPart < PARTS.length-1) showPart(currentPart+1);
+}
+
+function goBack(){
+  if(currentPart>0) showPart(currentPart-1);
+}
+
+function showLoading(on){
+  const el = document.getElementById(`loading`);
+  if(el) el.style.display = on ? `flex` : `none`;
+}
+
+function showResultScreen(){
+  document.getElementById(`screen-survey`).classList.remove(`active`);
+  document.getElementById(`screen-result`).classList.add(`active`);
+  window.scrollTo({top:0, behavior:`smooth`});
+}
+
+async function submit(){
+  // 全量校验
+  let totalMissing = 0;
+  PARTS.forEach(p=>{ totalMissing += validatePart(p).length; });
+  if(totalMissing>0){
+    alert(`还有 ${totalMissing} 题未作答，请完成所有题目后再提交。\n${totalMissing} question(s) still unanswered.`);
+    return;
+  }
+
+  const payload = collectData();
+  payload.submission_token = submissionToken;
+
+  const btn = document.getElementById(`btnSubmit`);
+  btn.disabled = true;
+  showLoading(true);
+
+  let savedId = null;
+  try{
+    const ctrl = new AbortController();
+    const timer = setTimeout(()=>ctrl.abort(), 15000);
+    let resp;
+    try{
+      resp = await fetch(submitUrl, {
+        method:`POST`,
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(payload),
+        credentials:`same-origin`,
+        signal: ctrl.signal
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+    if(!resp.ok) throw new Error(`HTTP ` + resp.status);
+    const result = await resp.json();
+    if(!result || result.ok !== true || !result.id) throw new Error(`Invalid server response`);
+    savedId = result.id;
+  } catch(e){
+    console.error(`[问卷提交] 保存失败:`, e);
+  }
+
+  showLoading(false);
+  btn.disabled = false;
+
+  if(savedId){
+    renderResult(true);
+    showResultScreen();
+  } else {
+    alert(`网络异常，问卷尚未保存，请再次点击提交。\nNetwork error, your responses were not saved. Please click Submit again.`);
+  }
+}
+
+/* =========================================================================
+   初始化
+   ========================================================================= */
+function init(){
+  buildSurvey();
+  showPart(0);
+
+  document.getElementById(`btnStart`).addEventListener(`click`, ()=>{
+    const ck = document.getElementById(`consent`);
+    if(!ck.checked){
+      document.getElementById(`consentWarn`).style.display = `block`;
+      document.getElementById(`consentCheck`).classList.remove(`checked`);
+      return;
+    }
+    document.getElementById(`screen-consent`).classList.remove(`active`);
+    document.getElementById(`screen-survey`).classList.add(`active`);
+    window.scrollTo({top:0});
+  });
+
+  document.getElementById(`consent`).addEventListener(`change`,(e)=>{
+    document.getElementById(`consentCheck`).classList.toggle(`checked`, e.target.checked);
+    if(e.target.checked) document.getElementById(`consentWarn`).style.display = `none`;
+  });
+
+  document.getElementById(`btnNext`).addEventListener(`click`, goNext);
+  document.getElementById(`btnBack`).addEventListener(`click`, goBack);
+  document.getElementById(`btnSubmit`).addEventListener(`click`, submit);
+}
+
+init();
+</script>
+</body>
+</html>

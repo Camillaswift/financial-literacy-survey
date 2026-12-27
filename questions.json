@@ -1,0 +1,504 @@
+{
+  "A": [
+    {
+      "code": "A1",
+      "zh": "假设您的储蓄账户中有 100 元人民币，年利率为 2%。5 年后，如果让这笔钱持续增长，您认为账户里会有多少钱？",
+      "en": "Suppose you had RMB100 in a savings account and the interest rate was 2% per year. After 5 years, how much do you think you have in the account if you left the money to grow?",
+      "type": "choice",
+      "options": [
+        "More than RMB102",
+        "Exactly RMB102",
+        "Less than RMB102",
+        "Do not know",
+        "Refuse to answer"
+      ]
+    },
+    {
+      "code": "A2",
+      "zh": "假设您储蓄账户的年利率为 1%，而通货膨胀率为 2%。1 年后，用账户里的钱，您能买到……？",
+      "en": "Imagine that the interest rate on your savings account was 1% per year and inflation was 2% per year. After 1 year, would you be able to buy … with the money in this account?",
+      "type": "choice",
+      "options": [
+        "Less than today",
+        "More than today",
+        "Exactly the same as today",
+        "Do not know",
+        "Refuse to answer"
+      ]
+    },
+    {
+      "code": "A3",
+      "zh": "购买单一公司股票通常比购买股票型共同基金更安全（回报更有保障）。",
+      "en": "Buying a single company stock usually provides a safer return than a stock mutual fund.",
+      "type": "choice",
+      "options": [
+        "False",
+        "True",
+        "Do not know",
+        "Refuse to answer"
+      ]
+    },
+    {
+      "code": "A4",
+      "zh": "如果利率上升，债券价格通常会怎样变化？",
+      "en": "If interest rates rise, what will typically happen to bond prices?",
+      "type": "choice",
+      "options": [
+        "They will fall",
+        "They will rise",
+        "They will stay the same",
+        "There is no relationship between them",
+        "Do not know",
+        "Refuse to answer"
+      ]
+    },
+    {
+      "code": "A5",
+      "zh": "15 年期房贷通常比 30 年期房贷的月供更高，但整个贷款期内支付的总利息会更少。",
+      "en": "A 15-year mortgage typically requires higher monthly payments than a 30-year mortgage, but the total interest paid over the life of the loan will be less.",
+      "type": "choice",
+      "options": [
+        "True",
+        "False",
+        "Do not know",
+        "Refuse to answer"
+      ]
+    }
+  ],
+  "B": [
+    {
+      "code": "B1",
+      "zh": "金钱是成功的象征。",
+      "en": "Money is a symbol of success.",
+      "type": "scale",
+      "group": "value",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B2",
+      "zh": "金钱有助于个人展现自身能力。",
+      "en": "Money will help an individual in demonstrating one’s personal capability.",
+      "type": "scale",
+      "group": "value",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B3",
+      "zh": "金钱代表个人的成就。",
+      "en": "Money signifies one’s achievement.",
+      "type": "scale",
+      "group": "value",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B4",
+      "zh": "金钱赋予个人自主权与自由。",
+      "en": "Money gives an individual autonomy and freedom.",
+      "type": "scale",
+      "group": "value",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B5",
+      "zh": "金钱代表个人在社会中的社会地位。",
+      "en": "Money signifies one’s social status in the community.",
+      "type": "scale",
+      "group": "value",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B6",
+      "zh": "对我而言，金钱是实现目标的工具。",
+      "en": "For me, money is a tool to accomplish goals.",
+      "type": "scale",
+      "group": "attitude",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B7",
+      "zh": "对我而言，金钱赋予个人追求个人理想的自由。",
+      "en": "For me, money gives an individual the freedom to pursue personal aspirations.",
+      "type": "scale",
+      "group": "attitude",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B8",
+      "zh": "对我而言，金钱是值得向往的。",
+      "en": "For me, money is desirable.",
+      "type": "scale",
+      "group": "attitude",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B9",
+      "zh": "对我而言，金钱是结交朋友的工具。",
+      "en": "For me, money is a tool to make friends.",
+      "type": "scale",
+      "group": "attitude",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B10",
+      "zh": "为了得到钱，我愿意不惜一切代价。",
+      "en": "I am prepared to do everything it takes to get money.",
+      "type": "scale",
+      "group": "attitude",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B11",
+      "zh": "我不会随意花钱，而更愿意存钱以备不时之需。",
+      "en": "I do not spend money thoughtlessly; I would rather save it for a rainy day.",
+      "type": "scale",
+      "group": "behavior",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B12",
+      "zh": "将钱存入个人储蓄对我而言是一种固定习惯。",
+      "en": "Putting money into personal savings is a regular habit for me.",
+      "type": "scale",
+      "group": "behavior",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B13",
+      "zh": "我会主动规划并执行达成个人储蓄目标所需的步骤。",
+      "en": "I actively map out and execute the steps required to reach my personal saving goals.",
+      "type": "scale",
+      "group": "behavior",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B14",
+      "zh": "我会仔细关注自己的日常开销。",
+      "en": "I carefully monitor my day-to-day spending.",
+      "type": "scale",
+      "group": "behavior",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B15",
+      "zh": "我通常会先仔细评估购买行为的财务后果，再决定是否购买。",
+      "en": "I routinely delay purchases until I have carefully evaluated their financial consequences.",
+      "type": "scale",
+      "group": "behavior",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B16",
+      "zh": "我能够成功抵制可能打乱我预算目标的诱惑。",
+      "en": "I successfully resist temptations that could disrupt my budget goals.",
+      "type": "scale",
+      "group": "behavior",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B17",
+      "zh": "我很清楚何时应对非必要支出说\"不\"。",
+      "en": "I know exactly when to say \"no\" to discretionary spending.",
+      "type": "scale",
+      "group": "behavior",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B18",
+      "zh": "我会主动购买股票、共同基金或 ETF 等金融资产。",
+      "en": "I actively purchase financial assets such as stocks, mutual funds, or ETFs.",
+      "type": "scale",
+      "group": "behavior",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B19",
+      "zh": "我会定期向专门的退休账户缴款。",
+      "en": "I contribute regularly to a dedicated retirement account.",
+      "type": "scale",
+      "group": "behavior",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B20",
+      "zh": "我会将投资组合分散于不同资产类别以管理风险。",
+      "en": "I diversify my investment portfolio across different asset classes to manage risk.",
+      "type": "scale",
+      "group": "behavior",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B21",
+      "zh": "我会将投资分红或收益再投资，以实现复利最大化。",
+      "en": "I reinvest investment dividends or profits to maximize compound interest.",
+      "type": "scale",
+      "group": "behavior",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B22",
+      "zh": "AI 帮助我设定财务目标。",
+      "en": "AI helps me set financial goals.",
+      "type": "scale",
+      "group": "ai",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B23",
+      "zh": "AI 使我的个人财务管理更加轻松。",
+      "en": "AI makes managing my personal finances easier.",
+      "type": "scale",
+      "group": "ai",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B24",
+      "zh": "AI 帮助我做出更好的财务决策。",
+      "en": "AI helps me make better financial decisions.",
+      "type": "scale",
+      "group": "ai",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B25",
+      "zh": "AI 帮助我做出更明智的投资选择。",
+      "en": "AI helps me make smarter investment choices.",
+      "type": "scale",
+      "group": "ai",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "code": "B26",
+      "zh": "AI 协助我记录支出并制定预算。",
+      "en": "AI assists me in tracking my spending and budgeting.",
+      "type": "scale",
+      "group": "ai",
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "C": [
+    {
+      "code": "C1",
+      "zh": "您今天感受到的财务压力有多大？",
+      "en": "What do you feel is the level of your financial stress today?",
+      "type": "scale",
+      "min": 1,
+      "max": 10,
+      "na": false
+    },
+    {
+      "code": "C2",
+      "zh": "您对目前的财务状况有多满意？",
+      "en": "How satisfied you are with your present financial situation?",
+      "type": "scale",
+      "min": 1,
+      "max": 10,
+      "na": false
+    },
+    {
+      "code": "C3",
+      "zh": "您如何看待自己当前的财务状况？",
+      "en": "How do you feel about your current financial situation?",
+      "type": "scale",
+      "min": 1,
+      "max": 10,
+      "na": false
+    },
+    {
+      "code": "C4",
+      "zh": "您有多大信心能够筹到资金，以支付一笔约 5000 元人民币的财务应急支出？",
+      "en": "How confident are you that you could find the money to pay for a financial emergency that costs about CNY 5000?",
+      "type": "scale",
+      "min": 1,
+      "max": 10,
+      "na": false
+    },
+    {
+      "code": "C5",
+      "zh": "您多久会觉得收入刚好只够支付每月的开销？",
+      "en": "How frequently do you find your income just enough for your monthly expenses?",
+      "type": "scale",
+      "min": 1,
+      "max": 10,
+      "na": false
+    },
+    {
+      "code": "C6",
+      "zh": "总体而言，您对自己的个人财务状况感到多大压力？",
+      "en": "How stressed do you feel about your personal finances in general?",
+      "type": "scale",
+      "min": 1,
+      "max": 10,
+      "na": false
+    },
+    {
+      "code": "C7",
+      "zh": "您有多大信心，认为自己（及配偶）在退休后会有足够的钱过上舒适的生活？",
+      "en": "How confident are you that you (and your spouse) will have enough money to live comfortably through retirement?",
+      "type": "scale",
+      "min": 1,
+      "max": 10,
+      "na": false
+    },
+    {
+      "code": "C8",
+      "zh": "您多久会担心自己是否有足够的钱为孩子提供良好的成长环境？",
+      "en": "How often do you worry about whether you will have enough money to provide your kid(s) with a decent environment?",
+      "type": "scale",
+      "min": 1,
+      "max": 10,
+      "na": true
+    },
+    {
+      "code": "C9",
+      "zh": "您多久会担心自己是否能在经济上支持孩子完成高等教育？",
+      "en": "How often do you worry about whether you can support your kid(s) financially in pursuing his/her higher education?",
+      "type": "scale",
+      "min": 1,
+      "max": 10,
+      "na": true
+    }
+  ],
+  "D": [
+    {
+      "code": "D1",
+      "zh": "性别",
+      "en": "Gender",
+      "type": "choice",
+      "options": [
+        "Male",
+        "Female"
+      ]
+    },
+    {
+      "code": "D2",
+      "zh": "年龄",
+      "en": "Age",
+      "type": "choice",
+      "options": [
+        "18-20",
+        "20-29",
+        "30-39",
+        "40-49",
+        "50 and above"
+      ]
+    },
+    {
+      "code": "D3",
+      "zh": "现状",
+      "en": "Status",
+      "type": "choice",
+      "options": [
+        "Single, live with parents",
+        "Single, live alone",
+        "Married without kids",
+        "Married with kid(s)",
+        "Others"
+      ]
+    },
+    {
+      "code": "D4",
+      "zh": "学历",
+      "en": "Qualification",
+      "type": "choice",
+      "options": [
+        "High School",
+        "Bachelor",
+        "Masters or above",
+        "Others"
+      ]
+    },
+    {
+      "code": "D5",
+      "zh": "行业",
+      "en": "Industry",
+      "type": "choice",
+      "options": [
+        "Casino/hotel",
+        "Retailing",
+        "Govt./public",
+        "Banking/finance",
+        "Others"
+      ]
+    },
+    {
+      "code": "D6",
+      "zh": "职位",
+      "en": "Position/Title",
+      "type": "choice",
+      "options": [
+        "Frontline/junior staff",
+        "Supporting/technical",
+        "Administrative/professional",
+        "Manager/executive",
+        "Others"
+      ]
+    },
+    {
+      "code": "D7",
+      "zh": "工作年限",
+      "en": "Working experience",
+      "type": "choice",
+      "options": [
+        "< 1yr",
+        "1 to <2 yrs",
+        "2 to <4 yrs",
+        "4 to < 8 yrs",
+        "8 yrs & above"
+      ]
+    },
+    {
+      "code": "D8",
+      "zh": "个人月收入（人民币）",
+      "en": "Personal monthly income (RMB)",
+      "type": "choice",
+      "options": [
+        "<5000",
+        "5000-9999",
+        "10000-14999",
+        "15000-19999",
+        ">=20000"
+      ]
+    },
+    {
+      "code": "D9",
+      "zh": "工作地点",
+      "en": "You work in …",
+      "type": "choice",
+      "options": [
+        "South China",
+        "East China",
+        "Central China",
+        "Southwest China",
+        "North China",
+        "Northeast China",
+        "Northwest China"
+      ]
+    }
+  ]
+}

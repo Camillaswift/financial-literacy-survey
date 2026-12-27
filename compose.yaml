@@ -1,0 +1,16 @@
+services:
+  survey:
+    build: .
+    image: financial-literacy-survey:latest
+    container_name: financial-literacy-survey
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      SURVEY_DB: /data/survey.db
+      # 仅用于本地 HTTP 演示；公网 HTTPS 部署请删除此行或设为 "1"
+      SURVEY_COOKIE_SECURE: "0"
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./data:/data

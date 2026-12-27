@@ -1,0 +1,22 @@
+# 本地配置与真实密码
+.env
+admin.env
+
+# 运行数据与数据库
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 本地产物
+*.zip
+.DS_Store
+Thumbs.db
