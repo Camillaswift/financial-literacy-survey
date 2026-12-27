@@ -512,7 +512,7 @@ function buildSurvey(){
   let html = '';
   // ---- Part A
   html += `<div class="card part-card" id="part-A" style="display:none;">
-    <h2>Part A <span class="tag">金融素养 · Financial Literacy</span></h2>
+    <h2>Part A</h2>
     <p class="lead">请回答以下 5 道选择题。Please answer the following five questions.</p>`;
   PART_A.forEach((q,i)=>{
     html += `<div class="q" data-part="A" data-idx="${i}">
@@ -529,7 +529,7 @@ function buildSurvey(){
 
   // ---- Part B
   html += `<div class="card part-card" id="part-B" style="display:none;">
-    <h2>Part B <span class="tag">金钱价值观 · 态度 · 行为 · AI</span></h2>
+    <h2>Part B</h2>
     <p class="lead">请根据您的同意程度选择 1–5。Please indicate your level of agreement (1–5).</p>
     <div class="scale-legend">
       <span><b>1</b> = 非常不同意 Strongly disagree</span>
@@ -559,7 +559,7 @@ function buildSurvey(){
 
   // ---- Part C
   html += `<div class="card part-card" id="part-C" style="display:none;">
-    <h2>Part C <span class="tag">财务幸福感 · Financial Well-Being</span></h2>
+    <h2>Part C</h2>
     <p class="lead">请按 1–10 分作答。Please rate on a scale of 1 to 10.</p>`;
   PART_C.forEach((q,i)=>{
     html += `<div class="q" data-part="C" data-idx="${i}">
@@ -580,7 +580,7 @@ function buildSurvey(){
 
   // ---- Part D
   html += `<div class="card part-card" id="part-D" style="display:none;">
-    <h2>Part D <span class="tag">个人背景信息 · Personal Profile</span></h2>
+    <h2>Part D</h2>
     <p class="lead">请选择最符合您情况的选项。Please select the option that best describes you.</p>`;
   PART_D.forEach((q,i)=>{
     html += `<div class="q" data-part="D" data-idx="${i}">
