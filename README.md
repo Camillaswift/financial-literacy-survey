@@ -13,6 +13,8 @@
 - 固定结果 Cookie：同一浏览器只保留一份结果，刷新或再次打开自动恢复；再次提交不会新增记录。清除站点 Cookie 或使用无痕窗口可以重新填写。
 - 问卷顶部用一条进度条代替四段 Part 导航。
 - 管理后台：提交列表、全选、删除选中、单人 CSV、统计 CSV。
+- 后台在线查看每份问卷：完整人格结果、解读建议、六项得分和 49 题原始答案。
+- 后台实时统计：勾选记录后，KPI、环形图、得分条形图、标签分布和维度统计表即时更新为所选样本；未勾选时显示全部。
 - 统计和 CSV 由服务器从原始答案重新计算，旧记录也会按当前规则计算。
 
 ## 计分规则
@@ -142,6 +144,8 @@ python app.py
 
 - `POST /api/submit`：提交原始答案；客户端带 `submission_token` 防止重复写入。成功后返回结果，并设置 `survey_result` Cookie。
 - `GET /api/result`：按 `survey_result` Cookie 返回已保存的结果；没有结果时返回 `result: null`。
+- `GET /admin/api/analysis`：管理后台实时统计；可带多个 `id` 参数只统计所选记录，不带时统计全部。
+- `GET /admin/api/submissions/<id>`：管理后台查看单份提交的结果和全部原始答案。
 - `GET /admin/export/selected.csv?id=...`：导出所选提交，一人一行。
 - `GET /admin/export/stats.csv`：带 `id` 时统计所选记录，不带时统计全部。
 - `POST /admin/delete`：需要管理员会话和 CSRF 令牌。
@@ -154,6 +158,8 @@ python app.py
 4. 结果标签：`personality`、`tagAI`、`tagFinLit`、`fwbComment`。
 
 B、C 是数值；A、D 是选项文本。文件为 UTF-8 BOM，一人一行，可直接导入 SPSS 等统计软件。统计 CSV 另外包含每题选项分布、量表均值/样本标准差/最小值/最大值和新结果标签分布。
+
+后台实时统计完全由原生 CSS/JavaScript 绘制，不依赖外部图表库：包含当前样本数、平均财务幸福感、财务幸福感良好占比、财富进取型占比四个 KPI 卡片；主人格和财务幸福感两个环形图；六项得分平均表现条形图；AI 理财与金融素养标签分布；以及满分、均值、样本标准差、最小值、最大值维度表。
 
 ## 安全说明
 
