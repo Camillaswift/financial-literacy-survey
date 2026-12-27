@@ -5,6 +5,7 @@
 *.md text eol=lf
 *.yaml text eol=lf
 *.yml text eol=lf
+*.woff2 binary
 Dockerfile text eol=lf
 LICENSE text eol=lf
 .env.example text eol=lf

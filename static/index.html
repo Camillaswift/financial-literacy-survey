@@ -3,8 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>金融素养与财务幸福感问卷 · Financial Literacy &amp; Well-Being Survey</title>
+<title>金融人格测试 · 测出你的金钱人格</title>
+<meta name="description" content="49 道题，测出你的金钱人格、理财习惯与财务幸福感。约 5–8 分钟，匿名填写，立即查看结果。">
+<link rel="preload" href="/assets/title-font.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face{
+    font-family:"SurveyDisplay";
+    src:url("/assets/title-font.woff2") format("woff2");
+    font-weight:700;
+    font-style:normal;
+    font-display:swap;
+  }
   :root{
     --cream:#FBF7EF;      /* 奶油白 */
     --card:#FFFFFF;
@@ -17,6 +26,7 @@
     --line:#E4E9E0;
     --warn:#C0392B;
     --accent:#3E8E5A;
+    --gold:#D9B86C;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
@@ -31,15 +41,49 @@
 
   /* header */
   header.banner{
-    background:linear-gradient(135deg,var(--ink) 0%,var(--ink-soft) 100%);
-    color:#F6F3EA;
-    border-radius:16px;
-    padding:28px 26px;
-    margin-bottom:22px;
+    position:relative;
+    overflow:hidden;
+    background:
+      radial-gradient(circle at 82% 12%,rgba(168,216,185,.2) 0,transparent 36%),
+      radial-gradient(circle at 8% 95%,rgba(217,184,108,.14) 0,transparent 38%),
+      linear-gradient(135deg,#132A1E 0%,#203D2C 58%,#2C4D39 100%);
+    color:#F8F2E3;
+    border-radius:22px;
+    padding:38px 40px 34px;
+    margin-bottom:24px;
+    border:1px solid rgba(217,184,108,.22);
+    box-shadow:0 18px 46px rgba(19,42,30,.16);
   }
-  header.banner h1{font-size:1.5rem;margin:0 0 8px;line-height:1.3;}
-  header.banner .sub{font-size:.92rem;opacity:.9;}
-  header.banner .en{font-weight:300;opacity:.85;}
+  header.banner::before{
+    content:"";position:absolute;right:-90px;top:-140px;width:300px;height:300px;border-radius:50%;
+    border:1px solid rgba(217,184,108,.12);pointer-events:none;
+  }
+  header.banner::after{
+    content:"";position:absolute;left:-100px;bottom:-150px;width:220px;height:220px;border-radius:50%;
+    border:1px solid rgba(168,216,185,.1);pointer-events:none;
+  }
+  header.banner .hero-kicker{
+    position:relative;z-index:1;margin-bottom:14px;
+    font-family:"SurveyDisplay","Noto Serif SC","STZhongsong","Songti SC",serif;
+    font-size:.78rem;font-weight:700;letter-spacing:.3em;line-height:1.4;
+    color:var(--gold);text-transform:uppercase;
+  }
+  header.banner h1{
+    position:relative;z-index:1;margin:0 0 12px;
+    font-family:"SurveyDisplay","Noto Serif SC","STZhongsong","Songti SC",serif;
+    font-size:clamp(2.5rem,5.5vw,4rem);font-weight:700;letter-spacing:.14em;line-height:1.25;
+    color:#FFF8E8;text-shadow:0 2px 18px rgba(0,0,0,.12);
+  }
+  header.banner .hero-gold{color:var(--gold);}
+  header.banner .hero-tagline{
+    position:relative;z-index:1;margin:0 0 16px;
+    font-size:1.1rem;letter-spacing:.08em;line-height:1.7;color:rgba(255,246,226,.9);
+  }
+  header.banner .hero-meta{
+    position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+    font-size:.82rem;letter-spacing:.02em;line-height:1.7;color:rgba(233,241,232,.68);
+  }
+  header.banner .hero-meta span{color:rgba(217,184,108,.7);}
 
   .card{
     background:var(--card);
@@ -157,7 +201,10 @@
     color:var(--ink);font-size:1.05rem;font-weight:600;line-height:1.75;
   }
   .persona-prefix{font-weight:600;color:var(--muted);}
-  .persona-type{font-size:1.6rem;font-weight:800;color:var(--accent);}
+  .persona-type{
+    font-family:"SurveyDisplay","Noto Serif SC","STZhongsong","Songti SC",serif;
+    font-size:1.6rem;font-weight:700;color:var(--accent);
+  }
   .persona-join{color:var(--muted);font-weight:600;}
   .persona-tag{
     display:inline-block;padding:2px 10px;border-radius:999px;
@@ -211,13 +258,16 @@
 
   @media (max-width:600px){
     .wrap{padding:16px 10px 40px;}
-    header.banner{padding:20px 16px;}
-    header.banner h1{font-size:1.2rem;}
+    header.banner{padding:28px 20px 26px;border-radius:18px;}
+    header.banner h1{font-size:clamp(2.1rem,10vw,2.8rem);letter-spacing:.1em;}
+    header.banner .hero-kicker{font-size:.66rem;letter-spacing:.22em;}
+    header.banner .hero-tagline{font-size:.98rem;letter-spacing:.04em;}
     .card{padding:16px 14px 20px;}
     .btn{padding:12px 18px;font-size:.95rem;}
     .endpoint{max-width:120px;}
     .score-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
     .persona-type{font-size:1.35rem;}
+    .admin-link{position:static;display:inline-block;margin:18px 0 0 2px;padding:0;background:transparent;opacity:.62;}
   }
 </style>
 </head>
@@ -227,38 +277,39 @@
   <!-- ===================== CONSENT SCREEN ===================== -->
   <section id="screen-consent" class="screen active">
     <header class="banner">
-      <h1>金融素养 · 金钱价值观 · 金融行为与财务幸福感调查<br>
-        <span class="en">Financial Literacy, Value, Attitude, Behavior, and Financial Well-Being</span></h1>
-      <div class="sub">请根据您的真实情况作答。本问卷约需 5–8 分钟，感谢您的宝贵时间。</div>
+      <div class="hero-kicker">FINANCIAL PERSONALITY TEST</div>
+      <h1>金融<span class="hero-gold">人格</span>测试</h1>
+      <p class="hero-tagline">你的金钱观，藏着怎样的人生选择？</p>
+      <div class="hero-meta">49 道题 <span>·</span> 约 5–8 分钟 <span>·</span> 匿名填写 <span>·</span> 完成后立即查看结果</div>
     </header>
 
     <div class="card">
       <h2>知情同意 <span class="tag">Informed Consent</span></h2>
       <div class="consent-box">
-        <p><b>English:</b> This questionnaire is designed to collect information regarding your financial literacy,
+        <p><b>English:</b> This test is designed to collect information regarding your financial literacy,
         perceptions of money, your financial behavior, and perceived financial well-being. Your participation is entirely
-        voluntary, and you may withdraw from the survey at any time. Please be assured that your responses will remain
+        voluntary, and you may withdraw from the test at any time. Please be assured that your responses will remain
         completely anonymous and confidential, and the collected data will be used solely for academic purposes.</p>
-        <p><b>中文：</b>本问卷旨在收集您的金融素养、金钱观、金融行为以及所感知的财务幸福感等信息。您的参与完全自愿，
-        您可随时退出调查。请放心，您的回答将被完全匿名并严格保密，所收集数据仅用于学术研究用途。</p>
+        <p><b>中文：</b>本测试旨在收集您的金融素养、金钱观、金融行为以及所感知的财务幸福感等信息。您的参与完全自愿，
+        您可随时退出测试。请放心，您的回答将被完全匿名并严格保密，所收集数据仅用于学术研究用途。</p>
       </div>
 
       <label id="consentCheck" class="consent-check">
         <input type="checkbox" id="consent">
-        <span>☐ I agree to participate in this survey. 我同意参与本次调查。</span>
+        <span>I agree to participate in this test. 我同意参与本次测试。</span>
       </label>
       <p id="consentWarn" style="color:var(--warn);font-size:.85rem;display:none;margin:10px 0 0;">
-        请先勾选同意，才能进入问卷。Please agree to continue.</p>
+        请先勾选同意，才能开始测试。Please agree to continue.</p>
 
       <div class="btn-row" style="justify-content:flex-end;">
-        <button class="btn btn-primary" id="btnStart" disabled>开始问卷 · Start</button>
+        <button class="btn btn-primary" id="btnStart" disabled>开始测试 · Start</button>
       </div>
     </div>
   </section>
 
   <!-- ===================== SURVEY SCREEN ===================== -->
   <section id="screen-survey" class="screen">
-    <div class="progress" role="progressbar" aria-label="问卷进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="progress" role="progressbar" aria-label="测试进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div class="progress-fill" id="progressFill"></div>
     </div>
     <div id="surveyBody"></div>
@@ -267,7 +318,7 @@
       <button class="btn btn-ghost" id="btnBack" style="visibility:hidden;">← 上一步 Back</button>
       <div style="flex:1;"></div>
       <button class="btn btn-primary" id="btnNext">下一步 Next →</button>
-      <button class="btn btn-accent" id="btnSubmit" style="display:none;">提交问卷 Submit</button>
+      <button class="btn btn-accent" id="btnSubmit" style="display:none;">提交并查看结果 · Submit</button>
     </div>
   </section>
 
@@ -660,7 +711,7 @@ function renderResult(result, fresh){
   const html = `
     ${fresh
       ? `<div class="success-banner">✓ 提交成功，感谢参与 · Submitted successfully. Thank you for your participation.</div>`
-      : `<div class="saved-banner">你已完成本问卷，以下是之前保存的结果。</div>`}
+      : `<div class="saved-banner">你已完成本测试，以下是之前保存的结果。</div>`}
     <div class="persona-headline fade"><span class="persona-prefix">你的金融人格：</span><strong class="persona-type">${escHtml(result.personality)}</strong><span class="persona-join"> + </span><span class="persona-tag">${escHtml(result.tagAI)}</span><span class="persona-join">，</span><span class="persona-tag">${escHtml(result.tagFinLit)}</span></div>
     <div class="persona-desc fade">${escHtml(info.desc)}</div>
     <div class="persona-advice fade">💡建议：${escHtml(info.advice)}</div>
@@ -673,12 +724,12 @@ function renderResult(result, fresh){
       <button class="btn btn-ghost" type="button" id="btnShare">分享结果 · Share</button>
     </div>
     <div class="disclaimer">
-      <b>学术免责声明 · Academic Disclaimer：</b>本问卷仅用于毕业论文的学术研究，问卷数据将被匿名处理并严格保密，
-      仅作统计分析用途，不涉及任何商业用途或个人身份识别。所呈现的“金融人格判定”为基于问卷得分的描述性反馈，仅作参考，
+      <b>学术免责声明 · Academic Disclaimer：</b>本测试仅用于毕业论文的学术研究，测试数据将被匿名处理并严格保密，
+      仅作统计分析用途，不涉及任何商业用途或个人身份识别。所呈现的“金融人格判定”为基于测试得分的描述性反馈，仅作参考，
       不构成任何投资、理财或心理咨询建议。<br>
-      This questionnaire is used solely for academic research for a graduation thesis. Responses are anonymized and kept strictly
+      This test is used solely for academic research for a graduation thesis. Responses are anonymized and kept strictly
       confidential, and are used only for statistical analysis, without any commercial purpose or personal identification. The
-      "financial personality" shown is descriptive feedback based on questionnaire scores and is for reference only, not constituting any
+      "financial personality" shown is descriptive feedback based on test scores and is for reference only, not constituting any
       investment, financial, or psychological advice.
     </div>
   `;
@@ -770,7 +821,7 @@ async function getSavedResult(){
     const data = await resp.json();
     return (data && data.result) ? data.result : null;
   } catch(e){
-    console.warn(`[问卷结果] 读取历史结果失败:`, e);
+    console.warn(`[测试结果] 读取历史结果失败:`, e);
     return null;
   }
 }
@@ -826,7 +877,7 @@ async function submit(){
     if(!failureReason){
       failureReason = /Failed to fetch|NetworkError|abort/i.test(e.message || ``) ? `网络异常` : (e.message || `网络异常`);
     }
-    console.error(`[问卷提交] 保存失败:`, e);
+    console.error(`[测试提交] 保存失败:`, e);
   }
 
   showLoading(false);
@@ -836,7 +887,7 @@ async function submit(){
     renderResult(savedResult, !existing);
     showResultScreen();
   } else {
-    alert(`问卷提交失败：${failureReason || `网络异常`}\n请检查网络后再次点击提交；若仍失败请刷新页面重试。`);
+    alert(`测试提交失败：${failureReason || `网络异常`}\n请检查网络后再次点击提交；若仍失败请刷新页面重试。`);
   }
 }
 
@@ -880,7 +931,7 @@ async function init(){
 }
 
 init().catch((e)=>{
-  console.error(`[问卷初始化] 失败:`, e);
+  console.error(`[测试初始化] 失败:`, e);
   const startButton = document.getElementById(`btnStart`);
   if(startButton) startButton.disabled = false;
 });

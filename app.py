@@ -27,6 +27,7 @@ from urllib.parse import parse_qs, urlsplit
 
 BASE_DIR = Path(__file__).resolve().parent
 INDEX_FILE = BASE_DIR / "static" / "index.html"
+TITLE_FONT_FILE = BASE_DIR / "static" / "title-font.woff2"
 QUESTIONS_FILE = BASE_DIR / "questions.json"
 DB_PATH = Path(os.environ.get("SURVEY_DB", "/data/survey.db"))
 ADMIN_USER = os.environ.get("SURVEY_ADMIN_USER", "")
@@ -233,14 +234,14 @@ def validate_submission(payload):
     missing = REQUIRED_FIELDS - set(payload)
     extra = set(payload) - REQUIRED_FIELDS - {"submission_token"}
     if missing or extra:
-        return None, "问卷字段不完整或包含未知字段"
+        return None, "测试字段不完整或包含未知字段"
     for key in ORDERED_FIELDS:
         value = payload[key]
         if isinstance(value, bool) or not isinstance(value, (str, int, float)):
-            return None, "问卷字段格式无效"
+            return None, "测试字段格式无效"
         text = str(value)
         if not text or len(text) > MAX_FIELD_LENGTH:
-            return None, "问卷字段不能为空或过长"
+            return None, "测试字段不能为空或过长"
     if str(payload["consent"]) != "Yes":
         return None, "缺少知情同意"
     for section in ("A", "B", "C", "D"):
@@ -701,9 +702,9 @@ def page_shell(title, content):
 def render_login(message=""):
     error = f'<p class="error">{html.escape(message)}</p>' if message else ""
     return page_shell(
-        "问卷后台登录",
+        "人格测试后台登录",
         f"""<div class="card login">
-  <h1>问卷后台登录</h1>
+  <h1>人格测试后台登录</h1>
   <form method="post" action="/admin/login">
     <label for="username">账号</label>
     <input id="username" name="username" type="text" autocomplete="username" required autofocus>
@@ -717,13 +718,20 @@ def render_login(message=""):
 
 
 ADMIN_CSS = """
+@font-face{
+  font-family:"SurveyDisplay";
+  src:url("/assets/title-font.woff2") format("woff2");
+  font-weight:700;
+  font-style:normal;
+  font-display:swap;
+}
 :root{--ink:#1F3D2B;--ink-soft:#2F4A3C;--accent:#3E8E5A;--mint:#A8D8B9;--line:#E0E8E1;--muted:#6B7F72;--warn:#B42318;}
 *{box-sizing:border-box;}
 [hidden]{display:none !important;}
 html,body{margin:0;padding:0;}
 body{background:#F3F7F3;color:#24372B;font-family:"Segoe UI","Microsoft YaHei","PingFang SC",-apple-system,BlinkMacSystemFont,Arial,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;}
 main{max-width:1120px;margin:38px auto;padding:0 18px 42px;}
-h1{font-size:1.5rem;line-height:1.3;margin:0 0 14px;color:var(--ink);}
+h1{font-family:"SurveyDisplay","Noto Serif SC","STZhongsong","Songti SC",serif;font-size:1.5rem;font-weight:700;line-height:1.3;margin:0 0 14px;color:var(--ink);}
 h2{font-size:1.25rem;line-height:1.3;margin:0;color:var(--ink);}
 h3{font-size:1rem;line-height:1.4;margin:0;color:var(--ink);}
 h4{font-size:.9rem;margin:0 0 10px;color:var(--ink);}
@@ -850,7 +858,8 @@ def admin_page(content):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>问卷数据后台</title>
+<title>人格测试后台</title>
+<link rel="preload" href="/assets/title-font.woff2" as="font" type="font/woff2" crossorigin>
 <style>{ADMIN_CSS}</style>
 </head>
 <body>
@@ -1155,8 +1164,8 @@ def render_admin(rows, csrf, notice=""):
     content = f"""<div class="card">
   <div class="top">
     <div>
-      <div class="eyebrow">金融素养与财务幸福感问卷</div>
-      <h1>问卷数据后台</h1>
+      <div class="eyebrow">FINANCIAL PERSONALITY TEST</div>
+      <h1>人格测试后台</h1>
     </div>
     <form method="post" action="/admin/logout"><button class="light" type="submit">退出</button></form>
   </div>
@@ -1224,7 +1233,7 @@ def render_admin(rows, csrf, notice=""):
 <div class="modal" id="detailModal" hidden>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
     <div class="modal-head">
-      <div><div class="eyebrow">问卷结果</div><h2 id="detailTitle">提交详情</h2></div>
+      <div><div class="eyebrow">测试结果</div><h2 id="detailTitle">提交详情</h2></div>
       <button type="button" class="light modal-close" id="detailClose">关闭</button>
     </div>
     <div class="detail-body" id="detailBody"></div>
@@ -1240,11 +1249,11 @@ class SurveyHandler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         sys.stderr.write("%s %s\n" % (self.log_date_time_string(), fmt % args))
 
-    def _send(self, status, body=b"", content_type="text/plain; charset=utf-8", headers=None):
+    def _send(self, status, body=b"", content_type="text/plain; charset=utf-8", headers=None, cache_control="no-store"):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache_control)
         if headers:
             for key, value in headers.items():
                 self.send_header(key, value)
@@ -1325,7 +1334,7 @@ class SurveyHandler(BaseHTTPRequestHandler):
                 body = INDEX_FILE.read_bytes()
             except OSError:
                 traceback.print_exc()
-                self._message(500, "服务错误", "问卷页面暂时不可用，请稍后再试。")
+                self._message(500, "服务错误", "测试页面暂时不可用，请稍后再试。")
                 return
             self._send(200, body, "text/html; charset=utf-8")
             return
@@ -1334,6 +1343,19 @@ class SurveyHandler(BaseHTTPRequestHandler):
             return
         if path == "/favicon.ico":
             self._send(204)
+            return
+        if path == "/assets/title-font.woff2":
+            try:
+                font = TITLE_FONT_FILE.read_bytes()
+            except OSError:
+                self._send(404, b"Not Found")
+                return
+            self._send(
+                200,
+                font,
+                "font/woff2",
+                cache_control="public, max-age=31536000, immutable",
+            )
             return
         if path == "/api/result":
             token = self._cookie(RESULT_COOKIE_NAME)
