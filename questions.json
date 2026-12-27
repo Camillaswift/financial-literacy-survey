@@ -390,7 +390,7 @@
     },
     {
       "code": "C5",
-      "zh": "您的收入仅够支付每月开销的情况常见吗",
+      "zh": "您的收入仅够支付每月开销的情况常见吗？",
       "en": "How frequently do you find your income just enough for your monthly expenses?",
       "type": "scale",
       "group": "fwb",
