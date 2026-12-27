@@ -17,6 +17,7 @@ import sys
 import threading
 import time
 import traceback
+import unicodedata
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from http.cookies import CookieError, SimpleCookie
@@ -32,35 +33,38 @@ ADMIN_USER = os.environ.get("SURVEY_ADMIN_USER", "")
 ADMIN_PASSWORD = os.environ.get("SURVEY_ADMIN_PASSWORD", "")
 COOKIE_SECURE = os.environ.get("SURVEY_COOKIE_SECURE", "1") != "0"
 SESSION_TTL = int(os.environ.get("SURVEY_SESSION_SECONDS", str(12 * 3600)))
+RESULT_COOKIE_TTL = int(os.environ.get("SURVEY_RESULT_SECONDS", str(365 * 24 * 3600)))
 PORT = int(os.environ.get("PORT", "8080"))
 LOCAL_TZ = timezone(timedelta(hours=8))
 MAX_BODY = 64 * 1024
 MAX_FIELD_LENGTH = 500
 COOKIE_NAME = "survey_session"
+RESULT_COOKIE_NAME = "survey_result"
 TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{8,128}$")
+RESULT_TOKEN_RE = re.compile(r"^[0-9a-f]{64}$")
 
 SCORE_FIELDS = [
-    ("FL_score", "金融素养得分（0–5）"),
-    ("VM_score", "金钱价值观得分（5–25）"),
-    ("AM_score", "金钱态度得分（5–25）"),
-    ("FB_score", "金融行为得分（11–55）"),
-    ("AI_score", "AI 使用得分（5–25）"),
-    ("FW_score", "财务幸福感均分（1–10）"),
+    ("scoreFinLit", "金融素养得分（0–5）"),
+    ("scoreMoneyValue", "金钱价值观得分（5–25）"),
+    ("scoreMoneyAttitude", "金钱态度得分（5–25，B10反向计分）"),
+    ("scoreFinancialBehavior", "主动金融行为得分（11–55）"),
+    ("scoreAIAcceptance", "AI理财接纳度得分（5–25）"),
+    ("scoreFinancialWellbeing", "财务幸福感总分（0–90）"),
 ]
-SCORE_RANGES = {
-    "FL_score": (0.0, 5.0),
-    "VM_score": (5.0, 25.0),
-    "AM_score": (5.0, 25.0),
-    "FB_score": (11.0, 55.0),
-    "AI_score": (5.0, 25.0),
-    "FW_score": (1.0, 10.0),
-}
-PROFILE_KEYS = ["builder", "seeker", "lifer", "leverager", "adapter"]
+PERSONALITY_TYPES = ["财富进取型", "稳健规划型", "随性消费型", "焦虑保守型"]
+TAG_CATEGORIES = [
+    ("personality", "主人格", PERSONALITY_TYPES),
+    ("tagAI", "AI理财标签", ["AI理财爱好者", "传统理财偏好者"]),
+    ("tagFinLit", "金融素养标签", ["金融知识扎实", "金融知识中等", "金融知识待提升"]),
+    ("fwbComment", "财务幸福感点评", ["财务幸福感良好", "存在小幅财务压力", "财务压力偏高"]),
+]
+FWB_HIGH_MIN = 60
+FWB_MEDIUM_MIN = 30
 GROUP_LABELS = {
     "value": "金钱价值观",
     "attitude": "金钱态度",
-    "behavior": "金融行为",
-    "ai": "AI 使用",
+    "behavior": "主动金融行为",
+    "ai": "AI理财接纳度",
 }
 SECTION_LABELS = {
     "A": "金融素养",
@@ -76,8 +80,18 @@ with QUESTIONS_FILE.open("r", encoding="utf-8") as f:
     QUESTIONS = json.load(f)
 
 ALL_CODES = [q["code"] for section in ("A", "B", "C", "D") for q in QUESTIONS[section]]
-REQUIRED_FIELDS = {"timestamp", "consent", "profile", *ALL_CODES, *SCORE_RANGES}
-ORDERED_FIELDS = ["timestamp", "consent", *ALL_CODES, *SCORE_RANGES, "profile"]
+REQUIRED_FIELDS = {"timestamp", "consent", *ALL_CODES}
+ORDERED_FIELDS = ["timestamp", "consent", *ALL_CODES]
+
+
+def normalize_text(value):
+    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", str(value))).casefold()
+
+
+CORRECT_TEXT_SETS = {
+    q["code"]: {normalize_text(text) for text in q["correct_texts"]}
+    for q in QUESTIONS["A"]
+}
 
 _SESSIONS = {}
 _SESSIONS_LOCK = threading.Lock()
@@ -108,9 +122,17 @@ def init_db():
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 token TEXT NOT NULL UNIQUE,
                 received_at TEXT NOT NULL,
-                payload TEXT NOT NULL
+                payload TEXT NOT NULL,
+                result_token TEXT
             )
             """
+        )
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(submissions)").fetchall()}
+        if "result_token" not in columns:
+            conn.execute("ALTER TABLE submissions ADD COLUMN result_token TEXT")
+        conn.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_submissions_result_token "
+            "ON submissions(result_token) WHERE result_token IS NOT NULL"
         )
         conn.commit()
 
@@ -195,8 +217,6 @@ def validate_submission(payload):
             return None, "问卷字段不能为空或过长"
     if str(payload["consent"]) != "Yes":
         return None, "缺少知情同意"
-    if str(payload["profile"]) not in PROFILE_KEYS:
-        return None, "画像结果无效"
     for section in ("A", "B", "C", "D"):
         for q in QUESTIONS[section]:
             value = str(payload[q["code"]])
@@ -212,32 +232,141 @@ def validate_submission(payload):
                     allowed.add("N/A")
                 if value not in allowed:
                     return None, "量表答案无效"
-    for key, (low, high) in SCORE_RANGES.items():
-        try:
-            number = float(payload[key])
-        except (TypeError, ValueError):
-            return None, "得分为空或不是数字"
-        if not math.isfinite(number) or not (low <= number <= high):
-            return None, "得分超出范围"
     return token, {key: str(payload[key]) for key in ORDERED_FIELDS}
 
 
-def save_submission(token, clean_payload):
+def compute_result(payload):
+    fin_lit = 0
+    for q in QUESTIONS["A"]:
+        if normalize_text(payload.get(q["code"], "")) in CORRECT_TEXT_SETS[q["code"]]:
+            fin_lit += 1
+
+    value = 0
+    attitude = 0
+    behavior = 0
+    ai = 0
+    for q in QUESTIONS["B"]:
+        try:
+            raw_score = int(str(payload.get(q["code"], "0")))
+        except (TypeError, ValueError):
+            raw_score = 0
+        if q.get("reverse"):
+            raw_score = 6 - raw_score
+        group = q.get("group")
+        if group == "value":
+            value += raw_score
+        elif group == "attitude":
+            attitude += raw_score
+        elif group == "behavior":
+            behavior += raw_score
+        elif group == "ai":
+            ai += raw_score
+
+    fwb = 0
+    for q in QUESTIONS["C"]:
+        raw = str(payload.get(q["code"], "")).strip()
+        if raw == "N/A":
+            continue
+        try:
+            fwb += int(raw)
+        except ValueError:
+            continue
+
+    high_behavior = behavior >= 34
+    high_value = value >= 16
+    if high_behavior:
+        personality = "财富进取型" if high_value else "稳健规划型"
+    else:
+        personality = "随性消费型" if high_value else "焦虑保守型"
+
+    tag_ai = "AI理财爱好者" if ai >= 16 else "传统理财偏好者"
+    if fin_lit >= 4:
+        tag_finlit = "金融知识扎实"
+    elif fin_lit == 3:
+        tag_finlit = "金融知识中等"
+    else:
+        tag_finlit = "金融知识待提升"
+
+    if fwb >= FWB_HIGH_MIN:
+        fwb_comment = "财务幸福感良好"
+    elif fwb >= FWB_MEDIUM_MIN:
+        fwb_comment = "存在小幅财务压力"
+    else:
+        fwb_comment = "财务压力偏高"
+
+    return {
+        "scoreFinLit": fin_lit,
+        "scoreMoneyValue": value,
+        "scoreMoneyAttitude": attitude,
+        "scoreFinancialBehavior": behavior,
+        "scoreAIAcceptance": ai,
+        "scoreFinancialWellbeing": fwb,
+        "personality": personality,
+        "tagAI": tag_ai,
+        "tagFinLit": tag_finlit,
+        "fwbComment": fwb_comment,
+    }
+
+
+def save_submission(token, clean_payload, result_token):
     received_at = now_utc().isoformat(timespec="seconds")
     with closing(db_connect()) as conn:
         try:
             cur = conn.execute(
-                "INSERT INTO submissions (token, received_at, payload) VALUES (?, ?, ?)",
-                (token, received_at, json.dumps(clean_payload, ensure_ascii=False)),
+                "INSERT INTO submissions (token, received_at, payload, result_token) VALUES (?, ?, ?, ?)",
+                (token, received_at, json.dumps(clean_payload, ensure_ascii=False), result_token),
             )
             conn.commit()
-            return int(cur.lastrowid)
+            return int(cur.lastrowid), result_token
         except sqlite3.IntegrityError:
             conn.rollback()
-            row = conn.execute("SELECT id FROM submissions WHERE token = ?", (token,)).fetchone()
+            row = conn.execute(
+                "SELECT id, result_token FROM submissions WHERE token = ?", (token,)
+            ).fetchone()
             if row:
-                return int(row["id"])
+                existing_id = int(row["id"])
+                existing_result_token = row["result_token"]
+                if not existing_result_token:
+                    conn.execute(
+                        "UPDATE submissions SET result_token = ? WHERE id = ?",
+                        (result_token, existing_id),
+                    )
+                    conn.commit()
+                    existing_result_token = result_token
+                return existing_id, existing_result_token
             raise
+
+
+def fetch_submission_by_id(row_id):
+    with closing(db_connect()) as conn:
+        row = conn.execute(
+            "SELECT id, received_at, payload FROM submissions WHERE id = ?", (row_id,)
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def fetch_submission_by_result_token(result_token):
+    if not result_token or not RESULT_TOKEN_RE.fullmatch(result_token):
+        return None
+    with closing(db_connect()) as conn:
+        row = conn.execute(
+            "SELECT id, received_at, payload FROM submissions WHERE result_token = ?",
+            (result_token,),
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def result_from_row(row):
+    result = compute_result(json.loads(row["payload"]))
+    result["id"] = int(row["id"])
+    return result
+
+
+def result_cookie_header(token, max_age=RESULT_COOKIE_TTL):
+    cookie = f"{RESULT_COOKIE_NAME}={token}; Path=/; Max-Age={max_age}; HttpOnly; SameSite=Lax"
+    if COOKIE_SECURE:
+        cookie += "; Secure"
+    return cookie
 
 
 def format_local(value, compact=False):
@@ -345,6 +474,7 @@ def build_statistics(records):
     ]
     rows = [headers]
     n = len(records)
+    derived = [compute_result(record) for record in records]
     rows.append(["样本", "-", "-", "-", "样本数", "", n, "", "", "", "", "", ""])
 
     for section in ("A", "B", "C", "D"):
@@ -408,33 +538,31 @@ def build_statistics(records):
 
     for code, label in SCORE_FIELDS:
         numeric = []
-        for record in records:
-            try:
-                value = float(record.get(code, ""))
-            except (TypeError, ValueError):
-                continue
+        for result in derived:
+            value = float(result.get(code, 0))
             if math.isfinite(value):
                 numeric.append(value)
         rows.append(statistics_row(code, label, "得分汇总", "得分", numeric))
 
-    for profile in PROFILE_KEYS:
-        count = sum(1 for record in records if str(record.get("profile", "")) == profile)
-        pct = count / n * 100 if n else 0
-        rows.append([
-            "profile",
-            "画像原型",
-            "画像",
-            "类别",
-            "选项分布",
-            profile,
-            count,
-            f"{pct:.2f}",
-            "",
-            "",
-            "",
-            "",
-            "",
-        ])
+    for code, label, categories in TAG_CATEGORIES:
+        for category in categories:
+            count = sum(1 for result in derived if result.get(code) == category)
+            pct = count / n * 100 if n else 0
+            rows.append([
+                code,
+                label,
+                "人格与标签",
+                "类别",
+                "选项分布",
+                category,
+                count,
+                f"{pct:.2f}",
+                "",
+                "",
+                "",
+                "",
+                "",
+            ])
     return rows
 
 
@@ -611,8 +739,13 @@ class SurveyHandler(BaseHTTPRequestHandler):
     def _send_html(self, status, content, headers=None):
         self._send(status, content.encode("utf-8"), "text/html; charset=utf-8", headers)
 
-    def _send_json(self, status, obj):
-        self._send(status, json.dumps(obj, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+    def _send_json(self, status, obj, headers=None):
+        self._send(
+            status,
+            json.dumps(obj, ensure_ascii=False).encode("utf-8"),
+            "application/json; charset=utf-8",
+            headers,
+        )
 
     def _message(self, status, title, message):
         self._send_html(
@@ -640,6 +773,9 @@ class SurveyHandler(BaseHTTPRequestHandler):
 
     def _is_admin(self):
         return session_valid(self._cookie())
+
+    def _result_row(self):
+        return fetch_submission_by_result_token(self._cookie(RESULT_COOKIE_NAME))
 
     def _client_ip(self):
         return self.headers.get("X-Real-IP") or self.client_address[0]
@@ -682,6 +818,15 @@ class SurveyHandler(BaseHTTPRequestHandler):
             return
         if path == "/favicon.ico":
             self._send(204)
+            return
+        if path == "/api/result":
+            token = self._cookie(RESULT_COOKIE_NAME)
+            row = self._result_row()
+            if row is None:
+                headers = {"Set-Cookie": result_cookie_header("", 0)} if token else None
+                self._send_json(200, {"ok": True, "result": None}, headers=headers)
+                return
+            self._send_json(200, {"ok": True, "result": result_from_row(row)})
             return
         if path in ("/admin", "/admin/login"):
             self._redirect("/admin/", 302)
@@ -732,6 +877,14 @@ class SurveyHandler(BaseHTTPRequestHandler):
         raw = self._read_body()
         if raw is None:
             return
+        existing_row = self._result_row()
+        if existing_row is not None:
+            self._send_json(200, {
+                "ok": True,
+                "existing": True,
+                "result": result_from_row(existing_row),
+            })
+            return
         try:
             payload = json.loads(raw.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError):
@@ -743,12 +896,20 @@ class SurveyHandler(BaseHTTPRequestHandler):
             return
         clean = clean_or_error
         try:
-            row_id = save_submission(token, clean)
+            row_id, result_token = save_submission(token, clean, secrets.token_hex(32))
         except Exception:
             traceback.print_exc()
             self._send_json(500, {"ok": False, "error": "保存失败，请重试"})
             return
-        self._send_json(200, {"ok": True, "id": row_id})
+        saved_row = fetch_submission_by_id(row_id)
+        if saved_row is None:
+            self._send_json(500, {"ok": False, "error": "保存结果读取失败，请重试"})
+            return
+        self._send_json(
+            200,
+            {"ok": True, "existing": False, "result": result_from_row(saved_row)},
+            {"Set-Cookie": result_cookie_header(result_token)},
+        )
 
     def _login(self):
         ip = self._client_ip()
@@ -836,15 +997,22 @@ class SurveyHandler(BaseHTTPRequestHandler):
             content = csv_bytes(build_statistics([data for _, data in records]))
             filename = f"survey_statistics_{len(records)}_{stamp}.csv"
         else:
-            headers = ["submission_id", "received_at", *ALL_CODES, *[key for key, _ in SCORE_FIELDS], "profile"]
+            headers = [
+                "submission_id",
+                "received_at",
+                *ALL_CODES,
+                *[key for key, _ in SCORE_FIELDS],
+                *[code for code, _, _ in TAG_CATEGORIES],
+            ]
             export_rows = [headers]
             for row, data in records:
+                result = compute_result(data)
                 export_rows.append([
                     row["id"],
                     format_local(row["received_at"]),
                     *[data.get(code, "") for code in ALL_CODES],
-                    *[data.get(key, "") for key, _ in SCORE_FIELDS],
-                    data.get("profile", ""),
+                    *[result.get(key, "") for key, _ in SCORE_FIELDS],
+                    *[result.get(code, "") for code, _, _ in TAG_CATEGORIES],
                 ])
             content = csv_bytes(export_rows)
             filename = f"survey_selected_{len(records)}_{stamp}.csv"

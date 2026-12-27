@@ -11,6 +11,10 @@
         "Less than RMB102",
         "Do not know",
         "Refuse to answer"
+      ],
+      "correct_texts": [
+        "More than RMB102",
+        "多于 102 元人民币"
       ]
     },
     {
@@ -24,6 +28,10 @@
         "Exactly the same as today",
         "Do not know",
         "Refuse to answer"
+      ],
+      "correct_texts": [
+        "Less than today",
+        "比今天更少"
       ]
     },
     {
@@ -36,6 +44,10 @@
         "True",
         "Do not know",
         "Refuse to answer"
+      ],
+      "correct_texts": [
+        "False",
+        "错误"
       ]
     },
     {
@@ -50,6 +62,10 @@
         "There is no relationship between them",
         "Do not know",
         "Refuse to answer"
+      ],
+      "correct_texts": [
+        "They will fall",
+        "将会下降"
       ]
     },
     {
@@ -62,6 +78,10 @@
         "False",
         "Do not know",
         "Refuse to answer"
+      ],
+      "correct_texts": [
+        "True",
+        "正确"
       ]
     }
   ],
@@ -73,7 +93,8 @@
       "type": "scale",
       "group": "value",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     },
     {
       "code": "B2",
@@ -82,7 +103,8 @@
       "type": "scale",
       "group": "value",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     },
     {
       "code": "B3",
@@ -91,7 +113,8 @@
       "type": "scale",
       "group": "value",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     },
     {
       "code": "B4",
@@ -100,7 +123,8 @@
       "type": "scale",
       "group": "value",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     },
     {
       "code": "B5",
@@ -109,7 +133,8 @@
       "type": "scale",
       "group": "value",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     },
     {
       "code": "B6",
@@ -118,7 +143,8 @@
       "type": "scale",
       "group": "attitude",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     },
     {
       "code": "B7",
@@ -127,7 +153,8 @@
       "type": "scale",
       "group": "attitude",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     },
     {
       "code": "B8",
@@ -136,7 +163,8 @@
       "type": "scale",
       "group": "attitude",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     },
     {
       "code": "B9",
@@ -145,7 +173,8 @@
       "type": "scale",
       "group": "attitude",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     },
     {
       "code": "B10",
@@ -154,7 +183,8 @@
       "type": "scale",
       "group": "attitude",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": true
     },
     {
       "code": "B11",
@@ -163,7 +193,8 @@
       "type": "scale",
       "group": "behavior",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     },
     {
       "code": "B12",
@@ -172,7 +203,8 @@
       "type": "scale",
       "group": "behavior",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     },
     {
       "code": "B13",
@@ -181,7 +213,8 @@
       "type": "scale",
       "group": "behavior",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     },
     {
       "code": "B14",
@@ -190,7 +223,8 @@
       "type": "scale",
       "group": "behavior",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     },
     {
       "code": "B15",
@@ -199,7 +233,8 @@
       "type": "scale",
       "group": "behavior",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     },
     {
       "code": "B16",
@@ -208,7 +243,8 @@
       "type": "scale",
       "group": "behavior",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     },
     {
       "code": "B17",
@@ -217,7 +253,8 @@
       "type": "scale",
       "group": "behavior",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     },
     {
       "code": "B18",
@@ -226,7 +263,8 @@
       "type": "scale",
       "group": "behavior",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     },
     {
       "code": "B19",
@@ -235,7 +273,8 @@
       "type": "scale",
       "group": "behavior",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     },
     {
       "code": "B20",
@@ -244,7 +283,8 @@
       "type": "scale",
       "group": "behavior",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     },
     {
       "code": "B21",
@@ -253,7 +293,8 @@
       "type": "scale",
       "group": "behavior",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     },
     {
       "code": "B22",
@@ -262,7 +303,8 @@
       "type": "scale",
       "group": "ai",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     },
     {
       "code": "B23",
@@ -271,7 +313,8 @@
       "type": "scale",
       "group": "ai",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     },
     {
       "code": "B24",
@@ -280,7 +323,8 @@
       "type": "scale",
       "group": "ai",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     },
     {
       "code": "B25",
@@ -289,7 +333,8 @@
       "type": "scale",
       "group": "ai",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     },
     {
       "code": "B26",
@@ -298,7 +343,8 @@
       "type": "scale",
       "group": "ai",
       "min": 1,
-      "max": 5
+      "max": 5,
+      "reverse": false
     }
   ],
   "C": [
@@ -307,6 +353,7 @@
       "zh": "您今天感受到的财务压力有多大？",
       "en": "What do you feel is the level of your financial stress today?",
       "type": "scale",
+      "group": "fwb",
       "min": 1,
       "max": 10,
       "na": false
@@ -316,6 +363,7 @@
       "zh": "您对目前的财务状况有多满意？",
       "en": "How satisfied you are with your present financial situation?",
       "type": "scale",
+      "group": "fwb",
       "min": 1,
       "max": 10,
       "na": false
@@ -325,6 +373,7 @@
       "zh": "您如何看待自己当前的财务状况？",
       "en": "How do you feel about your current financial situation?",
       "type": "scale",
+      "group": "fwb",
       "min": 1,
       "max": 10,
       "na": false
@@ -334,6 +383,7 @@
       "zh": "您有多大信心能够筹到资金，以支付一笔约 5000 元人民币的财务应急支出？",
       "en": "How confident are you that you could find the money to pay for a financial emergency that costs about CNY 5000?",
       "type": "scale",
+      "group": "fwb",
       "min": 1,
       "max": 10,
       "na": false
@@ -343,6 +393,7 @@
       "zh": "您多久会觉得收入刚好只够支付每月的开销？",
       "en": "How frequently do you find your income just enough for your monthly expenses?",
       "type": "scale",
+      "group": "fwb",
       "min": 1,
       "max": 10,
       "na": false
@@ -352,6 +403,7 @@
       "zh": "总体而言，您对自己的个人财务状况感到多大压力？",
       "en": "How stressed do you feel about your personal finances in general?",
       "type": "scale",
+      "group": "fwb",
       "min": 1,
       "max": 10,
       "na": false
@@ -361,6 +413,7 @@
       "zh": "您有多大信心，认为自己（及配偶）在退休后会有足够的钱过上舒适的生活？",
       "en": "How confident are you that you (and your spouse) will have enough money to live comfortably through retirement?",
       "type": "scale",
+      "group": "fwb",
       "min": 1,
       "max": 10,
       "na": false
@@ -370,6 +423,7 @@
       "zh": "您多久会担心自己是否有足够的钱为孩子提供良好的成长环境？",
       "en": "How often do you worry about whether you will have enough money to provide your kid(s) with a decent environment?",
       "type": "scale",
+      "group": "fwb",
       "min": 1,
       "max": 10,
       "na": true
@@ -379,6 +433,7 @@
       "zh": "您多久会担心自己是否能在经济上支持孩子完成高等教育？",
       "en": "How often do you worry about whether you can support your kid(s) financially in pursuing his/her higher education?",
       "type": "scale",
+      "group": "fwb",
       "min": 1,
       "max": 10,
       "na": true
